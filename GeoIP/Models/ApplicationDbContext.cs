@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using GeoIP.Models.Compression;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace GeoIP.Models
@@ -16,8 +17,7 @@ namespace GeoIP.Models
 
 		public ApplicationDbContext()
 		{
-			/* Запросы бывают очень долгими
-			 * Таблица AddressIPv4, к примеру, очень большая
+			/* Запросы бывают долгими
 			 * Ноутбук слабый
 			 * Увеличим таймаут
 			*/
@@ -38,10 +38,35 @@ namespace GeoIP.Models
 
 
 
+		public DbSet<ISP> ISPs { get; set; }
+		public DbSet<ContinentCode> ContinentCodes { get; set; }
+		public DbSet<ContinentName> ContinentNames { get; set; }
+		public DbSet<CountryCode> CountryCodes { get; set; }
+		public DbSet<CountryName> CountryNames { get; set; }
+		public DbSet<RegionCode> RegionCodes { get; set; }
+		public DbSet<RegionName> RegionNames { get; set; }
+		public DbSet<City> Cities { get; set; }
+		public DbSet<PostalCode> PostalCodes { get; set; }
+		public DbSet<TimeZone> TimeZones { get; set; }
+
+
+
+
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			base.OnModelCreating(modelBuilder);
+
+			modelBuilder.ApplyConfiguration(new ISPConfiguration());
+			modelBuilder.ApplyConfiguration(new ContinentCodeConfiguration());
+			modelBuilder.ApplyConfiguration(new ContinentNameConfiguration());
+			modelBuilder.ApplyConfiguration(new CountryCodeConfiguration());
+			modelBuilder.ApplyConfiguration(new CountryNameConfiguration());
+			modelBuilder.ApplyConfiguration(new RegionCodeConfiguration());
+			modelBuilder.ApplyConfiguration(new RegionNameConfiguration());
+			modelBuilder.ApplyConfiguration(new CityConfiguration());
+			modelBuilder.ApplyConfiguration(new PostalCodeConfiguration());
+			modelBuilder.ApplyConfiguration(new TimeZoneConfiguration());
 		}
 	}
 }
