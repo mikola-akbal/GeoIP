@@ -63,6 +63,7 @@ namespace GeoIP.Models
 
 		public DbSet<IPv4.Information> IPv4Informations { get; set; }
 		public DbSet<IPv4.NetBlock> IPv4NetBlocks { get; set; }
+		public DbSet<AS> ASs { get; set; }
 
 
 
@@ -99,6 +100,9 @@ namespace GeoIP.Models
 
 			modelBuilder.ApplyConfiguration(new IPv4.NetBlockConfiguration());
 			modelBuilder.Entity<IPv4.NetBlock>().HasIndex(table => table.ASN);
+
+			modelBuilder.ApplyConfiguration(new ASConfiguration());
+			modelBuilder.Entity<AS>().HasAlternateKey(table => table.Number);
 		}
 	}
 }

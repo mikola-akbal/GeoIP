@@ -19,6 +19,50 @@ namespace GeoIP.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+            modelBuilder.Entity("GeoIP.Models.AS", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime?>("AdditionalRetrieveTime")
+                        .HasColumnType("DATETIME2(0)");
+
+                    b.Property<DateTime?>("Allocated")
+                        .HasColumnType("DATETIME2(0)");
+
+                    b.Property<string>("Domain")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<long>("IPCount")
+                        .HasColumnType("BIGINT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<string>("NominalCountryCode")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("Registry")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<DateTime>("RetrieveTime")
+                        .HasColumnType("DATETIME2(0)");
+
+                    b.Property<string>("Type")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Number");
+
+                    b.ToTable("ASs");
+                });
+
             modelBuilder.Entity("GeoIP.Models.Cache", b =>
                 {
                     b.Property<long>("Id")
