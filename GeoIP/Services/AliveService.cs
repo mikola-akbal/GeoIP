@@ -11,35 +11,36 @@ namespace GeoIP.Services
 {
 	internal class AliveService : IHostedService, IDisposable
 	{
-		private Timer _timer;
+		private Timer Timer;
 
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
-			//Message.Write("TimedHostedService.StartAsync", "Timed Background Service is starting.");
 
-			_timer = new Timer(DoWork, null, TimeSpan.Zero,
-				TimeSpan.FromSeconds(5));
-
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
 			return Task.CompletedTask;
 		}
 
-		private void DoWork(object state)
+		private static void IPInfoRetrieveWebCycle()
 		{
-			//Message.Write("TimedHostedService.DoWork", "Timed Background Service is working.");
+			Task Task = Classes.IPv4.IPInfo.RetrieveWebCycle();
+			Task.Wait();
+		}
+
+		private void Alive(object state)
+		{
+			Thread IPInfoRetrieveWebCycleThread = new Thread(IPInfoRetrieveWebCycle);
+			IPInfoRetrieveWebCycleThread.Start();
 		}
 
 		public Task StopAsync(CancellationToken cancellationToken)
 		{
-			//Message.Write("TimedHostedService.StopAsync", "Timed Background Service is stopping.");
-
-			_timer?.Change(Timeout.Infinite, 0);
-
+			Timer?.Change(Timeout.Infinite, 0);
 			return Task.CompletedTask;
 		}
 
 		public void Dispose()
 		{
-			_timer?.Dispose();
+			Timer?.Dispose();
 		}
 	}
 }

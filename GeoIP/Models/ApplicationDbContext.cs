@@ -1,4 +1,5 @@
 ﻿using GeoIP.Models.Compression;
+using GeoIP.Models.Query;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -64,6 +65,14 @@ namespace GeoIP.Models
 		public DbSet<IPv4.Information> IPv4Informations { get; set; }
 		public DbSet<IPv4.NetBlock> IPv4NetBlocks { get; set; }
 		public DbSet<AS> ASs { get; set; }
+
+
+
+
+
+		public DbQuery<CountBig> CountBig { get; set; }
+		public DbQuery<Int32Value> Int32Value { get; set; }
+
 
 
 

@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using GeoIP.Models;
+using GeoIP.Models.IPv4;
 using HtmlAgilityPack;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +16,94 @@ namespace GeoIP.Classes.IPv4
 	public static class IPInfo
 	{
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
+
+		private static Mutex RetrieveWebCycleMutex = new Mutex();
+
+		public static async Task RetrieveWebCycle()
+		{
+			if (!RetrieveWebCycleMutex.WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
+				await Message.WriteAsync("IPInfo.RetrieveWebCycle", $"Начало получения: {TimeBegin}");
+
+				Random Random = new Random((int)DateTime.UtcNow.Ticks);
+
+				while (true)
+				{
+					NetBlock NetBlock = await NetBlock.GetRandomAsync();
+					if (NetBlock == null)
+					{
+						await Message.WriteAsync("IPInfo.RetrieveWebCycle", "NetBlock == null");
+						continue;
+					}
+
+					/* Для более полного покрытия пространства адресов,
+					 * будем выбирать случайные адреса, по которым не получены сведения
+					 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+					 * уже полученные сведения сведениями из других источников,
+					 * верни в вызов этой функции параметр Source.IPInfo.
+					*/
+					UInt64 NotRetrievedCount = await NetBlock.NotRetrievedCountAsync();
+
+					// Некоторое количество адресов в зависимости от объёма неполученных
+					UInt32 Count;
+					if (NotRetrievedCount <= 1)
+					{
+						Count = 1;
+					}
+					else if (NotRetrievedCount <= 5)
+					{
+						Count = 2;
+					}
+					else if (NotRetrievedCount <= 10)
+					{
+						Count = 3;
+					}
+					else if (NotRetrievedCount <= 20)
+					{
+						Count = 4;
+					}
+					else if (NotRetrievedCount <= 50)
+					{
+						Count = 7;
+					}
+					else
+					{
+						Count = 10;
+					}
+
+					for (UInt32 Index = 0; Index < Count; Index++)
+					{
+						/* Для более полного покрытия пространства адресов,
+						 * будем выбирать случайные адреса, по которым не получены сведения
+						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+						 * уже полученные сведения сведениями из других источников,
+						 * верни в вызов этой функции параметр Source.IPInfo.
+						*/
+						UInt32? Address = await NetBlock.GetRandomNotRetrievedAsync();
+						if (Address == null)
+						{
+							break;
+						}
+
+						await RetrieveWebSingle((UInt32)Address);
+					}
+				}
+			}
+			catch (Exception Exception)
+			{
+				await Message.WriteAsync("IPInfo.RetrieveWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\"");
+			}
+			finally
+			{
+				RetrieveWebCycleMutex.ReleaseMutex();
+			}
+		}
 
 		public static async Task RetrieveWebSingle(UInt32 Address)
 		{

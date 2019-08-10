@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using GeoIP.Classes;
+using GeoIP.Models.Query;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
@@ -108,6 +110,184 @@ namespace GeoIP.Models.IPv4
 		public UInt64 Capacity()
 		{
 			return (UInt64)0x0000000000000001 << (32 - Mask);
+		}
+
+		/* Если Source указан, возвращает количество адресов, для которых получены сведения из указанного источника
+		 * 
+		 * Если Source НЕ указан, возвращает количество адресов, для которых получены сведения из любого источника
+		 * Если по одному адресу несколько строк из разных источников - то это один адрес
+		*/
+		public async Task<UInt64> RetrievedCountAsync(Source? Source = null)
+		{
+			// Transact-SQL
+			string Query;
+			if (Source != null)
+			{
+				Query = $"SELECT COUNT_BIG(*) AS Count FROM IPv4Informations WHERE Address >= {(Int32)LessAddress()} AND Address <= {(Int32)GreaterAddress()} AND Source = {(Byte)Source}";
+			}
+			else
+			{
+				Query = $"SELECT COUNT_BIG(*) AS Count FROM (SELECT Address FROM IPv4Informations WHERE Address >= {(Int32)LessAddress()} AND Address <= {(Int32)GreaterAddress()} GROUP BY Address) AS TempTable";
+			}
+
+			CountBig CountBig;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			return (UInt64)CountBig.Count;
+		}
+
+		/* Если Source указан, возвращает количество адресов, для которых ещё НЕ получены сведения из указанного источника
+		 * Если Source НЕ указан, возвращает количество адресов, для которых ещё НЕ получены сведения из любого источника
+		*/
+		public async Task<UInt64> NotRetrievedCountAsync(Source? Source = null)
+		{
+			UInt64 RetrievedCount = await RetrievedCountAsync(Source);
+
+			return (Capacity() - RetrievedCount);
+		}
+
+		/* Если Source указан, возвращает случайный адрес, для которого ещё не получены сведения из указанного источника
+		 * Если Source НЕ указан, возвращает случайный адрес, для которого ещё не получены сведения из любого источника
+		 * Возвращает null, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
+		 * Intel Byte Order
+		*/
+		public async Task<UInt32?> GetRandomNotRetrievedAsync(Source? Source = null)
+		{
+			UInt32 LessAddress_ = LessAddress();
+			UInt32 GreaterAddress_ = GreaterAddress();
+
+			// Transact-SQL
+			string Query = $"SELECT Address AS Value FROM IPv4Informations WHERE Address >= {(Int32)LessAddress_} AND Address <= {(Int32)GreaterAddress_}";
+
+			if (Source != null)
+			{
+				Query += $" AND Source = {(Byte)Source}";
+			}
+			else
+			{
+				Query += $" GROUP BY Address";
+			}
+
+			List<Int32Value> Int32Values;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				Int32Values = await dbContext.Int32Value.FromSql(Query).ToListAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			int capacity = (int)Capacity();
+
+			if (Int32Values.Count >= capacity)
+			{
+				return null;
+			}
+
+			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+
+			int RandomOffset = (int)(capacity * Random.NextDouble());
+			if (RandomOffset == capacity)
+			{
+				RandomOffset = capacity - 1;
+			}
+
+			UInt32 Address = LessAddress_ + (UInt32)RandomOffset;
+
+			/* В таблице требование уникальности пары {Address, Source}
+			 * и мы либо выбираем адреса с одинаковым Source в заданном дипазоне,
+			 * либо группируем их по адресу, т.е. адреса в этом списке уникальны.
+			 * Случай полного покрытия пространства адресов в этом нетблоке
+			 * отсеиваецца выше условием: if (Int32Values.Count >= capacity)
+			 * Т.е. этот цикл однозначно найдёт в этом списке отсуцтвующий адрес,
+			 * сделав не больше одного круга.
+			*/
+			while (true)
+			{
+				bool Contains = false;
+				foreach (Int32Value Int32Value in Int32Values)
+				{
+					if (Int32Value.Value == (Int32)Address)
+					{
+						Contains = true;
+						break;
+					}
+				}
+
+				if (!Contains)
+				{
+					return Address;
+				}
+
+				Address++;
+
+				if (Address > GreaterAddress_)
+				{
+					Address = LessAddress_;
+				}
+			}
+		}
+
+		/* Если ASN указан, возвращает количество нетблоков, принадлежащих этому ASN
+		 * Если ASN НЕ указан, возвращает общее количество нетблоков в таблице
+		*/
+		public static async Task<UInt64> GetCountAsync(UInt32? ASN = null)
+		{
+			// Transact-SQL
+			string Query = "SELECT COUNT_BIG(*) AS Count FROM IPv4NetBlocks";
+
+			if (ASN != null)
+			{
+				Query += $" WHERE ASN = {(UInt32)ASN}";
+			}
+
+			CountBig CountBig;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			return (UInt64)CountBig.Count;
+		}
+
+		/* Возвращает случайный NetBlock
+		*/
+		public static async Task<NetBlock> GetRandomAsync()
+		{
+			int Count = (int)await GetCountAsync();
+			if (Count < 1)
+			{
+				await Message.WriteAsync("IPv4.NetBlock.GetRandomAsync", "NetBlock Count < 1");
+				return null;
+			}
+
+			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+
+			int RandomSkip = (int)(Count * Random.NextDouble());
+			if (RandomSkip == Count)
+			{
+				RandomSkip = Count - 1;
+			}
+
+			NetBlock NetBlock;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				NetBlock = await
+					(from ipv4netblock in dbContext.IPv4NetBlocks
+					 orderby ipv4netblock.Id ascending
+					 select ipv4netblock)
+					.Skip(RandomSkip)
+					.Take(1)
+					.FirstOrDefaultAsync();
+			}
+
+			return NetBlock;
 		}
 	}
 
