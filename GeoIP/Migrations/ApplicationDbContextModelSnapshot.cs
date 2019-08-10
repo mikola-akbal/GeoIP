@@ -336,7 +336,7 @@ namespace GeoIP.Migrations
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.Property<DateTime>("Time")
-                        .HasColumnType("DATETIME2(0)");
+                        .HasColumnType("DATETIME2(7)");
 
                     b.HasKey("Id");
 
