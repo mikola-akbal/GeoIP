@@ -15,7 +15,7 @@ namespace GeoIP.Services
 
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
-			Message.Write("TimedHostedService.StartAsync", "Timed Background Service is starting.");
+			//Message.Write("TimedHostedService.StartAsync", "Timed Background Service is starting.");
 
 			_timer = new Timer(DoWork, null, TimeSpan.Zero,
 				TimeSpan.FromSeconds(5));
@@ -25,12 +25,12 @@ namespace GeoIP.Services
 
 		private void DoWork(object state)
 		{
-			Message.Write("TimedHostedService.DoWork", "Timed Background Service is working.");
+			//Message.Write("TimedHostedService.DoWork", "Timed Background Service is working.");
 		}
 
 		public Task StopAsync(CancellationToken cancellationToken)
 		{
-			Message.Write("TimedHostedService.StopAsync", "Timed Background Service is stopping.");
+			//Message.Write("TimedHostedService.StopAsync", "Timed Background Service is stopping.");
 
 			_timer?.Change(Timeout.Infinite, 0);
 

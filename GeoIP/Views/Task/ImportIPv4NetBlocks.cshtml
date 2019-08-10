@@ -1,0 +1,18 @@
+﻿@{
+	ViewData["Title"] = "Import IPv4 Net Blocks";
+}
+
+<h1>Import IPv4 Net Blocks</h1>
+<hr />
+
+<h5>
+	Пройти по таблице ASs и для каждой AS:<br />
+	1) удалить из таблицы IPv4NetBlocks все блоки, относящиеся к этой AS;<br />
+	2) загрузить блоки IPv4 с https://ipinfo.io/ASXXXXX
+</h5>
+
+<form method="get" asp-controller="Task" asp-action="ImportIPv4NetBlocksGo">
+	<div class="form-group" style="margin-top:1em;">
+		<button type="submit" autofocus class="btn btn-primary">Давай</button>
+	</div>
+</form>
