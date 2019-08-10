@@ -1,0 +1,69 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System;
+using System.Threading.Tasks;
+
+namespace GeoIP.Models
+{
+	public class Message
+	{
+		public Int64 Id { get; set; }
+
+		public string Author { get; set; }
+
+		public string Body { get; set; }
+
+		public DateTime Time { get; set; }
+
+
+
+
+
+
+
+		public static void Write(string Author, string Message)
+		{
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				Message NewMessage = new Message();
+				NewMessage.Author = Author;
+				NewMessage.Body = Message;
+				NewMessage.Time = DateTime.UtcNow.ToLocalTime();
+				dbContext.Entry(NewMessage).State = EntityState.Added;
+				dbContext.SaveChanges();
+			}
+		}
+
+		public static void Write(string Message)
+		{
+			Write(null, Message);
+		}
+
+		public static async Task WriteAsync(string Author, string Message)
+		{
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				Message NewMessage  = new Message();
+				NewMessage.Author = Author;
+				NewMessage.Body = Message;
+				NewMessage.Time = DateTime.UtcNow.ToLocalTime();
+				dbContext.Entry(NewMessage).State = EntityState.Added;
+				await dbContext.SaveChangesAsync();
+			}
+		}
+
+		public static async Task WriteAsync(string Message)
+		{
+			await WriteAsync(null, Message);
+		}
+	}
+
+	public class MessageConfiguration : IEntityTypeConfiguration<Message>
+	{
+		public void Configure(EntityTypeBuilder<Message> builder)
+		{
+			builder.Property(p => p.Author).HasColumnType("NVARCHAR(MAX)");
+			builder.Property(p => p.Body).HasColumnType("NVARCHAR(MAX)");
+		}
+	}
+}

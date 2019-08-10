@@ -224,6 +224,25 @@ namespace GeoIP.Migrations
                     b.ToTable("IPv4Informations");
                 });
 
+            modelBuilder.Entity("GeoIP.Models.Message", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Author")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<DateTime>("Time");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("GeoIP.Models.IPv4.Information", b =>
                 {
                     b.HasOne("GeoIP.Models.Compression.City", "City")
