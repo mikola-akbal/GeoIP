@@ -1,6 +1,4 @@
-using System;
-
-namespace GeoIP.Models
+namespace GeoIP.Classes
 {
 	public class ErrorViewModel
 	{
