@@ -73,13 +73,7 @@ namespace GeoIP.Controllers
 		{
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				var Messages = await
-					(from message in dbContext.Messages
-					 select message)
-					.ToListAsync();
-
-				dbContext.Messages.RemoveRange(Messages);
-				await dbContext.SaveChangesAsync();
+				await dbContext.Database.ExecuteSqlCommandAsync("DELETE FROM Messages");
 			}
 
 			return LocalRedirect("/Message/List");

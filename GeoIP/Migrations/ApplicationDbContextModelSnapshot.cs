@@ -104,7 +104,9 @@ namespace GeoIP.Migrations
 
             modelBuilder.Entity("GeoIP.Models.Compression.ContinentCode", b =>
                 {
-                    b.Property<byte>("Id");
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Code")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -116,7 +118,9 @@ namespace GeoIP.Migrations
 
             modelBuilder.Entity("GeoIP.Models.Compression.ContinentName", b =>
                 {
-                    b.Property<byte>("Id");
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Name")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -128,7 +132,9 @@ namespace GeoIP.Migrations
 
             modelBuilder.Entity("GeoIP.Models.Compression.CountryCode", b =>
                 {
-                    b.Property<byte>("Id");
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Code")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -140,7 +146,9 @@ namespace GeoIP.Migrations
 
             modelBuilder.Entity("GeoIP.Models.Compression.CountryName", b =>
                 {
-                    b.Property<byte>("Id");
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Name")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -208,7 +216,9 @@ namespace GeoIP.Migrations
 
             modelBuilder.Entity("GeoIP.Models.Compression.TimeZone", b =>
                 {
-                    b.Property<byte>("Id");
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<string>("Name")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -232,13 +242,13 @@ namespace GeoIP.Migrations
 
                     b.Property<short?>("CityId");
 
-                    b.Property<byte?>("ContinentCodeId");
+                    b.Property<short?>("ContinentCodeId");
 
-                    b.Property<byte?>("ContinentNameId");
+                    b.Property<short?>("ContinentNameId");
 
-                    b.Property<byte?>("CountryCodeId");
+                    b.Property<short?>("CountryCodeId");
 
-                    b.Property<byte?>("CountryNameId");
+                    b.Property<short?>("CountryNameId");
 
                     b.Property<string>("Domain")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -260,7 +270,7 @@ namespace GeoIP.Migrations
 
                     b.Property<byte>("Source");
 
-                    b.Property<byte?>("TimeZoneId");
+                    b.Property<short?>("TimeZoneId");
 
                     b.HasKey("Id");
 

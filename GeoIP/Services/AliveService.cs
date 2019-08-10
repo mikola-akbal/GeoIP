@@ -1,9 +1,6 @@
 ﻿using GeoIP.Models;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,15 +12,32 @@ namespace GeoIP.Services
 
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
-
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(5));
 			return Task.CompletedTask;
 		}
 
+		private static Mutex IPInfoRetrieveWebCycleMutex = new Mutex();
+
 		private static void IPInfoRetrieveWebCycle()
 		{
-			Task Task = Classes.IPv4.IPInfo.RetrieveWebCycle();
-			Task.Wait();
+			if (!IPInfoRetrieveWebCycleMutex.WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = Classes.IPv4.IPInfo.RetrieveWebCycle();
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.Write("AliveService.IPInfoRetrieveWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\". InnerExceptionType = {Exception.InnerException?.GetType().Name}. InnerExceptionMessage = \"{Exception.InnerException?.Message}\".");
+			}
+			finally
+			{
+				IPInfoRetrieveWebCycleMutex.ReleaseMutex();
+			}
 		}
 
 		private void Alive(object state)

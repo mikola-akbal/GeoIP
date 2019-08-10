@@ -54,7 +54,7 @@ namespace GeoIP.Models.IPv4
 
 
 
-		public Byte? ContinentCodeId { get; set; }
+		public Int16? ContinentCodeId { get; set; }
 		[ForeignKey("ContinentCodeId")]
 		public ContinentCode ContinentCode { get; set; }
 
@@ -62,7 +62,7 @@ namespace GeoIP.Models.IPv4
 
 
 
-		public Byte? ContinentNameId { get; set; }
+		public Int16? ContinentNameId { get; set; }
 		[ForeignKey("ContinentNameId")]
 		public ContinentName ContinentName { get; set; }
 
@@ -70,7 +70,7 @@ namespace GeoIP.Models.IPv4
 
 
 
-		public Byte? CountryCodeId { get; set; }
+		public Int16? CountryCodeId { get; set; }
 		[ForeignKey("CountryCodeId")]
 		public CountryCode CountryCode { get; set; }
 
@@ -78,7 +78,7 @@ namespace GeoIP.Models.IPv4
 
 
 
-		public Byte? CountryNameId { get; set; }
+		public Int16? CountryNameId { get; set; }
 		[ForeignKey("CountryNameId")]
 		public CountryName CountryName { get; set; }
 
@@ -114,7 +114,7 @@ namespace GeoIP.Models.IPv4
 
 
 
-		public Byte? TimeZoneId { get; set; }
+		public Int16? TimeZoneId { get; set; }
 		[ForeignKey("TimeZoneId")]
 		public Compression.TimeZone TimeZone { get; set; }
 
@@ -160,7 +160,7 @@ namespace GeoIP.Models.IPv4
 		[NotMapped]
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
 
-		public async Task SetISPAsync(string ISPName)
+		public async Task SetISPAsync(ApplicationDbContext dbContext, string ISPName)
 		{
 			if (ISPName == null)
 			{
@@ -177,35 +177,33 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var ISPEntry = await
+				(from isp in dbContext.ISPs
+					where isp.Name == ISPName
+					select isp)
+				.FirstOrDefaultAsync();
+
+			if (ISPEntry == null)
 			{
-				var ISPEntry = await
-					(from isp in dbContext.ISPs
-					 where isp.Name == ISPName
-					 select isp)
-					.FirstOrDefaultAsync();
+				ISPEntry = new ISP();
+				ISPEntry.Name = ISPName;
 
-				if (ISPEntry == null)
-				{
-					ISPEntry = new ISP();
-					ISPEntry.Name = ISPName;
-
-					dbContext.Entry(ISPEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				ISP = ISPEntry;
-
-				/* Здесь сохранение не делаем - это делает вызывающий код
-				 * Если сделать здесь, то во первых, изменение чужого контекста
-				 * с исключением DbUpdateConcurrencyException. (dbContext
-				 * нужно передавать параметром).
-				 * Во-вторых, избыточность - сохранение делаецца и так вызывающим кодом.
-				*/
+				dbContext.Entry(ISPEntry).State = EntityState.Added;
 			}
+
+			ISP = ISPEntry;
+
+			/* Здесь сохранение не делаем - это делает вызывающий код
+			 * Если сделать здесь, то во первых, изменение чужого контекста
+			 * с исключением DbUpdateConcurrencyException. (dbContext
+			 * нужно передавать параметром).
+			 * Во-вторых, избыточность - сохранение делаецца и так вызывающим кодом.
+			 * 
+			 * Все объекты принадлежат одному контексту и сохраняюцца одним вызовом
+			*/
 		}
 
-		public async Task SetContinentCodeAsync(string ContinentCodeString)
+		public async Task SetContinentCodeAsync(ApplicationDbContext dbContext, string ContinentCodeString)
 		{
 			if (ContinentCodeString == null)
 			{
@@ -222,28 +220,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var ContinentCodeEntry = await
+				(from continentcode in dbContext.ContinentCodes
+					where continentcode.Code == ContinentCodeString
+					select continentcode)
+				.FirstOrDefaultAsync();
+
+			if (ContinentCodeEntry == null)
 			{
-				var ContinentCodeEntry = await
-					(from continentcode in dbContext.ContinentCodes
-					 where continentcode.Code == ContinentCodeString
-					 select continentcode)
-					.FirstOrDefaultAsync();
+				ContinentCodeEntry = new ContinentCode();
+				ContinentCodeEntry.Code = ContinentCodeString;
 
-				if (ContinentCodeEntry == null)
-				{
-					ContinentCodeEntry = new ContinentCode();
-					ContinentCodeEntry.Code = ContinentCodeString;
-
-					dbContext.Entry(ContinentCodeEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				ContinentCode = ContinentCodeEntry;
+				dbContext.Entry(ContinentCodeEntry).State = EntityState.Added;
 			}
+
+			ContinentCode = ContinentCodeEntry;
 		}
 
-		public async Task SetContinentNameAsync(string ContinentNameString)
+		public async Task SetContinentNameAsync(ApplicationDbContext dbContext, string ContinentNameString)
 		{
 			if (ContinentNameString == null)
 			{
@@ -260,28 +254,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var ContinentNameEntry = await
+				(from continentname in dbContext.ContinentNames
+					where continentname.Name == ContinentNameString
+					select continentname)
+				.FirstOrDefaultAsync();
+
+			if (ContinentNameEntry == null)
 			{
-				var ContinentNameEntry = await
-					(from continentname in dbContext.ContinentNames
-					 where continentname.Name == ContinentNameString
-					 select continentname)
-					.FirstOrDefaultAsync();
+				ContinentNameEntry = new ContinentName();
+				ContinentNameEntry.Name = ContinentNameString;
 
-				if (ContinentNameEntry == null)
-				{
-					ContinentNameEntry = new ContinentName();
-					ContinentNameEntry.Name = ContinentNameString;
-
-					dbContext.Entry(ContinentNameEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				ContinentName = ContinentNameEntry;
+				dbContext.Entry(ContinentNameEntry).State = EntityState.Added;
 			}
+
+			ContinentName = ContinentNameEntry;
 		}
 
-		public async Task SetCountryCodeAsync(string CountryCodeString)
+		public async Task SetCountryCodeAsync(ApplicationDbContext dbContext, string CountryCodeString)
 		{
 			if (CountryCodeString == null)
 			{
@@ -298,28 +288,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var CountryCodeEntry = await
+				(from countrycode in dbContext.CountryCodes
+					where countrycode.Code == CountryCodeString
+					select countrycode)
+				.FirstOrDefaultAsync();
+
+			if (CountryCodeEntry == null)
 			{
-				var CountryCodeEntry = await
-					(from countrycode in dbContext.CountryCodes
-					 where countrycode.Code == CountryCodeString
-					 select countrycode)
-					.FirstOrDefaultAsync();
+				CountryCodeEntry = new CountryCode();
+				CountryCodeEntry.Code = CountryCodeString;
 
-				if (CountryCodeEntry == null)
-				{
-					CountryCodeEntry = new CountryCode();
-					CountryCodeEntry.Code = CountryCodeString;
-
-					dbContext.Entry(CountryCodeEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				CountryCode = CountryCodeEntry;
+				dbContext.Entry(CountryCodeEntry).State = EntityState.Added;
 			}
+
+			CountryCode = CountryCodeEntry;
 		}
 
-		public async Task SetCountryNameAsync(string CountryNameString)
+		public async Task SetCountryNameAsync(ApplicationDbContext dbContext, string CountryNameString)
 		{
 			if (CountryNameString == null)
 			{
@@ -336,28 +322,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var CountryNameEntry = await
+				(from countryname in dbContext.CountryNames
+					where countryname.Name == CountryNameString
+					select countryname)
+				.FirstOrDefaultAsync();
+
+			if (CountryNameEntry == null)
 			{
-				var CountryNameEntry = await
-					(from countryname in dbContext.CountryNames
-					 where countryname.Name == CountryNameString
-					 select countryname)
-					.FirstOrDefaultAsync();
+				CountryNameEntry = new CountryName();
+				CountryNameEntry.Name = CountryNameString;
 
-				if (CountryNameEntry == null)
-				{
-					CountryNameEntry = new CountryName();
-					CountryNameEntry.Name = CountryNameString;
-
-					dbContext.Entry(CountryNameEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				CountryName = CountryNameEntry;
+				dbContext.Entry(CountryNameEntry).State = EntityState.Added;
 			}
+
+			CountryName = CountryNameEntry;
 		}
 
-		public async Task SetRegionCodeAsync(string RegionCodeString)
+		public async Task SetRegionCodeAsync(ApplicationDbContext dbContext, string RegionCodeString)
 		{
 			if (RegionCodeString == null)
 			{
@@ -374,28 +356,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var RegionCodeEntry = await
+				(from regioncode in dbContext.RegionCodes
+					where regioncode.Code == RegionCodeString
+					select regioncode)
+				.FirstOrDefaultAsync();
+
+			if (RegionCodeEntry == null)
 			{
-				var RegionCodeEntry = await
-					(from regioncode in dbContext.RegionCodes
-					 where regioncode.Code == RegionCodeString
-					 select regioncode)
-					.FirstOrDefaultAsync();
+				RegionCodeEntry = new RegionCode();
+				RegionCodeEntry.Code = RegionCodeString;
 
-				if (RegionCodeEntry == null)
-				{
-					RegionCodeEntry = new RegionCode();
-					RegionCodeEntry.Code = RegionCodeString;
-
-					dbContext.Entry(RegionCodeEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				RegionCode = RegionCodeEntry;
+				dbContext.Entry(RegionCodeEntry).State = EntityState.Added;
 			}
+
+			RegionCode = RegionCodeEntry;
 		}
 
-		public async Task SetRegionNameAsync(string RegionNameString)
+		public async Task SetRegionNameAsync(ApplicationDbContext dbContext, string RegionNameString)
 		{
 			if (RegionNameString == null)
 			{
@@ -412,28 +390,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var RegionNameEntry = await
+				(from regionname in dbContext.RegionNames
+					where regionname.Name == RegionNameString
+					select regionname)
+				.FirstOrDefaultAsync();
+
+			if (RegionNameEntry == null)
 			{
-				var RegionNameEntry = await
-					(from regionname in dbContext.RegionNames
-					 where regionname.Name == RegionNameString
-					 select regionname)
-					.FirstOrDefaultAsync();
+				RegionNameEntry = new RegionName();
+				RegionNameEntry.Name = RegionNameString;
 
-				if (RegionNameEntry == null)
-				{
-					RegionNameEntry = new RegionName();
-					RegionNameEntry.Name = RegionNameString;
-
-					dbContext.Entry(RegionNameEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				RegionName = RegionNameEntry;
+				dbContext.Entry(RegionNameEntry).State = EntityState.Added;
 			}
+
+			RegionName = RegionNameEntry;
 		}
 
-		public async Task SetCityAsync(string CityName)
+		public async Task SetCityAsync(ApplicationDbContext dbContext, string CityName)
 		{
 			if (CityName == null)
 			{
@@ -450,28 +424,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var CityEntry = await
+				(from city in dbContext.Cities
+					where city.Name == CityName
+					select city)
+				.FirstOrDefaultAsync();
+
+			if (CityEntry == null)
 			{
-				var CityEntry = await
-					(from city in dbContext.Cities
-					 where city.Name == CityName
-					 select city)
-					.FirstOrDefaultAsync();
+				CityEntry = new City();
+				CityEntry.Name = CityName;
 
-				if (CityEntry == null)
-				{
-					CityEntry = new City();
-					CityEntry.Name = CityName;
-
-					dbContext.Entry(CityEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				City = CityEntry;
+				dbContext.Entry(CityEntry).State = EntityState.Added;
 			}
+
+			City = CityEntry;
 		}
 
-		public async Task SetPostalCodeAsync(string PostalCodeString)
+		public async Task SetPostalCodeAsync(ApplicationDbContext dbContext, string PostalCodeString)
 		{
 			if (PostalCodeString == null)
 			{
@@ -488,28 +458,24 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var PostalCodeEntry = await
+				(from postalcode in dbContext.PostalCodes
+					where postalcode.Code == PostalCodeString
+					select postalcode)
+				.FirstOrDefaultAsync();
+
+			if (PostalCodeEntry == null)
 			{
-				var PostalCodeEntry = await
-					(from postalcode in dbContext.PostalCodes
-					 where postalcode.Code == PostalCodeString
-					 select postalcode)
-					.FirstOrDefaultAsync();
+				PostalCodeEntry = new PostalCode();
+				PostalCodeEntry.Code = PostalCodeString;
 
-				if (PostalCodeEntry == null)
-				{
-					PostalCodeEntry = new PostalCode();
-					PostalCodeEntry.Code = PostalCodeString;
-
-					dbContext.Entry(PostalCodeEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				PostalCode = PostalCodeEntry;
+				dbContext.Entry(PostalCodeEntry).State = EntityState.Added;
 			}
+
+			PostalCode = PostalCodeEntry;
 		}
 
-		public async Task SetTimeZoneAsync(string TimeZoneName)
+		public async Task SetTimeZoneAsync(ApplicationDbContext dbContext, string TimeZoneName)
 		{
 			if (TimeZoneName == null)
 			{
@@ -526,25 +492,21 @@ namespace GeoIP.Models.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var TimeZoneEntry = await
+				(from timezone in dbContext.TimeZones
+					where timezone.Name == TimeZoneName
+					select timezone)
+				.FirstOrDefaultAsync();
+
+			if (TimeZoneEntry == null)
 			{
-				var TimeZoneEntry = await
-					(from timezone in dbContext.TimeZones
-					 where timezone.Name == TimeZoneName
-					 select timezone)
-					.FirstOrDefaultAsync();
+				TimeZoneEntry = new Compression.TimeZone();
+				TimeZoneEntry.Name = TimeZoneName;
 
-				if (TimeZoneEntry == null)
-				{
-					TimeZoneEntry = new Compression.TimeZone();
-					TimeZoneEntry.Name = TimeZoneName;
-
-					dbContext.Entry(TimeZoneEntry).State = EntityState.Added;
-					await dbContext.SaveChangesAsync();
-				}
-
-				TimeZone = TimeZoneEntry;
+				dbContext.Entry(TimeZoneEntry).State = EntityState.Added;
 			}
+
+			TimeZone = TimeZoneEntry;
 		}
 	}
 
