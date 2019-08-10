@@ -39,6 +39,7 @@ namespace GeoIP.Models
 
 
 		public DbSet<Message> Messages { get; set; }
+		public DbSet<Cache> Caches { get; set; }
 
 
 
@@ -72,6 +73,10 @@ namespace GeoIP.Models
 			base.OnModelCreating(modelBuilder);
 
 			modelBuilder.ApplyConfiguration(new MessageConfiguration());
+
+			modelBuilder.ApplyConfiguration(new CacheConfiguration());
+			modelBuilder.Entity<Cache>().HasAlternateKey(table => table.URL);
+			modelBuilder.Entity<Cache>().HasIndex(table => table.URL);
 
 			modelBuilder.ApplyConfiguration(new ISPConfiguration());
 			modelBuilder.ApplyConfiguration(new ContinentCodeConfiguration());

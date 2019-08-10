@@ -12,6 +12,8 @@
     <Compile Remove="Migrations\20190809235633_IPv4Information.Designer.cs" />
     <Compile Remove="Migrations\20190810125924_1.cs" />
     <Compile Remove="Migrations\20190810125924_1.Designer.cs" />
+    <Compile Remove="Migrations\20190810190921_Caches.cs" />
+    <Compile Remove="Migrations\20190810190921_Caches.Designer.cs" />
   </ItemGroup>
 
 
