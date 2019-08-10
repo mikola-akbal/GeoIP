@@ -14,31 +14,6 @@ namespace GeoIP.Models.Compression
 		public Byte Id { get; set; }
 
 		public string Name { get; set; }
-
-
-
-
-
-
-		public static async Task<string> GetName(Byte Id)
-		{
-			ContinentName ContinentName;
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
-				ContinentName = await
-					(from continentname in dbContext.ContinentNames
-					 where continentname.Id == Id
-					 select continentname)
-					.FirstOrDefaultAsync();
-			}
-
-			if (ContinentName != null)
-			{
-				return ContinentName.Name;
-			}
-
-			return null;
-		}
 	}
 
 	public class ContinentNameConfiguration : IEntityTypeConfiguration<ContinentName>

@@ -14,31 +14,6 @@ namespace GeoIP.Models.Compression
 		public Byte Id { get; set; }
 
 		public string Name { get; set; }
-
-
-
-
-
-
-		public static async Task<string> GetName(Byte Id)
-		{
-			TimeZone TimeZone;
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
-				TimeZone = await
-					(from timezone in dbContext.TimeZones
-					 where timezone.Id == Id
-					 select timezone)
-					.FirstOrDefaultAsync();
-			}
-
-			if (TimeZone != null)
-			{
-				return TimeZone.Name;
-			}
-
-			return null;
-		}
 	}
 
 	public class TimeZoneConfiguration : IEntityTypeConfiguration<TimeZone>

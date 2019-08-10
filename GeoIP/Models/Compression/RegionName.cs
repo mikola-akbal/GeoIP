@@ -15,31 +15,6 @@ namespace GeoIP.Models.Compression
 		public Int16 Id { get; set; }
 
 		public string Name { get; set; }
-
-
-
-
-
-
-		public static async Task<string> GetName(Int16 Id)
-		{
-			RegionName RegionName;
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
-				RegionName = await
-					(from regionname in dbContext.RegionNames
-					 where regionname.Id == Id
-					 select regionname)
-					.FirstOrDefaultAsync();
-			}
-
-			if (RegionName != null)
-			{
-				return RegionName.Name;
-			}
-
-			return null;
-		}
 	}
 
 	public class RegionNameConfiguration : IEntityTypeConfiguration<RegionName>

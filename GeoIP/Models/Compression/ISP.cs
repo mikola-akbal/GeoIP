@@ -14,31 +14,6 @@ namespace GeoIP.Models.Compression
 		public Int16 Id { get; set; }
 
 		public string Name { get; set; }
-
-
-
-
-
-
-		public static async Task<string> GetName(Int16 Id)
-		{
-			ISP ISP;
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
-				ISP = await
-					(from isp in dbContext.ISPs
-					 where isp.Id == Id
-					 select isp)
-					.FirstOrDefaultAsync();
-			}
-
-			if (ISP != null)
-			{
-				return ISP.Name;
-			}
-
-			return null;
-		}
 	}
 
 	public class ISPConfiguration : IEntityTypeConfiguration<ISP>
