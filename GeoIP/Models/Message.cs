@@ -64,6 +64,8 @@ namespace GeoIP.Models
 		{
 			builder.Property(p => p.Author).HasColumnType("NVARCHAR(MAX)");
 			builder.Property(p => p.Body).HasColumnType("NVARCHAR(MAX)");
+
+			builder.Property(p => p.Time).HasColumnType("DATETIME2(0)");
 		}
 	}
 }

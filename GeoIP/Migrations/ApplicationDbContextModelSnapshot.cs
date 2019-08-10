@@ -224,6 +224,36 @@ namespace GeoIP.Migrations
                     b.ToTable("IPv4Informations");
                 });
 
+            modelBuilder.Entity("GeoIP.Models.IPv4.NetBlock", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("ASN")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("Address")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<byte>("Mask");
+
+                    b.Property<string>("NominalCountryCode")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<DateTime>("RetrieveTime")
+                        .HasColumnType("DATETIME2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ASN");
+
+                    b.ToTable("IPv4NetBlocks");
+                });
+
             modelBuilder.Entity("GeoIP.Models.Message", b =>
                 {
                     b.Property<long>("Id")
@@ -236,7 +266,8 @@ namespace GeoIP.Migrations
                     b.Property<string>("Body")
                         .HasColumnType("NVARCHAR(MAX)");
 
-                    b.Property<DateTime>("Time");
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("DATETIME2(0)");
 
                     b.HasKey("Id");
 
