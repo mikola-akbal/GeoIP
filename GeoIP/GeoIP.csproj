@@ -10,6 +10,8 @@
     <Compile Remove="Migrations\20190809235439_IPv4Information.Designer.cs" />
     <Compile Remove="Migrations\20190809235633_IPv4Information.cs" />
     <Compile Remove="Migrations\20190809235633_IPv4Information.Designer.cs" />
+    <Compile Remove="Migrations\20190810125924_1.cs" />
+    <Compile Remove="Migrations\20190810125924_1.Designer.cs" />
   </ItemGroup>
 
 
