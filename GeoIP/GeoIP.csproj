@@ -5,6 +5,13 @@
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Migrations\20190809235439_IPv4Information.cs" />
+    <Compile Remove="Migrations\20190809235439_IPv4Information.Designer.cs" />
+    <Compile Remove="Migrations\20190809235633_IPv4Information.cs" />
+    <Compile Remove="Migrations\20190809235633_IPv4Information.Designer.cs" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="HtmlAgilityPack" Version="1.11.12" />

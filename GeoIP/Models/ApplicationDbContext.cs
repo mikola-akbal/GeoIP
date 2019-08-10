@@ -53,6 +53,12 @@ namespace GeoIP.Models
 
 
 
+		public DbSet<IPv4.Information> IPv4Informations { get; set; }
+
+
+
+
+
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			base.OnModelCreating(modelBuilder);
@@ -67,6 +73,14 @@ namespace GeoIP.Models
 			modelBuilder.ApplyConfiguration(new CityConfiguration());
 			modelBuilder.ApplyConfiguration(new PostalCodeConfiguration());
 			modelBuilder.ApplyConfiguration(new TimeZoneConfiguration());
+
+			modelBuilder.ApplyConfiguration(new IPv4.InformationConfiguration());
+			modelBuilder.Entity<IPv4.Information>().HasAlternateKey(table => new {
+				table.Address,
+				table.Source
+			});
+			modelBuilder.Entity<IPv4.Information>().HasIndex(table => table.Address);
+			modelBuilder.Entity<IPv4.Information>().HasIndex(table => table.Source);
 		}
 	}
 }
