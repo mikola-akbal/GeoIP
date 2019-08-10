@@ -1,4 +1,5 @@
 ﻿using GeoIP.Models;
+using GeoIP.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -30,7 +31,9 @@ namespace GeoIP
 			// Конфигурируем ApplicationDbContext
 			ApplicationDbContext.Configure(Configuration);
 
-			services.AddHttpClient();
+			//services.AddHttpClient();
+
+			services.AddHostedService<AliveService>();
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
 		}
