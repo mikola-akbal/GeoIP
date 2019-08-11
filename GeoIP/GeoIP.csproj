@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <Folder Include="DOCUMENTS\" />
+    <Folder Include="Views\Task\" />
   </ItemGroup>
 
 </Project>
