@@ -25,9 +25,6 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<DateTime?>("AdditionalRetrieveTime")
-                        .HasColumnType("DATETIME2(0)");
-
                     b.Property<DateTime?>("Allocated")
                         .HasColumnType("DATETIME2(0)");
 

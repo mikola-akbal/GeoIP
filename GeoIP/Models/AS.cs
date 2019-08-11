@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
+using GeoIP.Models.Query;
+using System.Threading.Tasks;
 
 namespace GeoIP.Models
 {
@@ -44,8 +46,30 @@ namespace GeoIP.Models
 		public string Registry { get; set; }
 		public string Type { get; set; }
 		public DateTime? Allocated { get; set; }
-		// Время получения дополнительных сведений
-		public DateTime? AdditionalRetrieveTime { get; set; }
+
+
+
+
+
+
+
+
+
+
+		// Общее количество записей в таблице
+		public static async Task<UInt64> GetRecordsCountAsync()
+		{
+			// Transact-SQL
+			string Query = "SELECT COUNT_BIG(*) AS Count FROM ASs";
+
+			CountBig CountBig;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
+			}
+
+			return (UInt64)CountBig.Count;
+		}
 	}
 
 	public class ASConfiguration : IEntityTypeConfiguration<AS>
@@ -67,7 +91,6 @@ namespace GeoIP.Models
 
 			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(0)");
 			builder.Property(p => p.Allocated).HasColumnType("DATETIME2(0)");
-			builder.Property(p => p.AdditionalRetrieveTime).HasColumnType("DATETIME2(0)");
 		}
 	}
 }
