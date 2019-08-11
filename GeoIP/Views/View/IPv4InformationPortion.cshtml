@@ -1,0 +1,326 @@
+﻿@model ViewController.IPv4InformationPortionViewModel
+
+@{
+	Model.Navigation.Url = "/View/IPv4InformationPortion";
+	Model.Navigation.Update = "#IPv4InformationPortion";
+
+	<partial name="/Views/Portion/NavigationPartial.cshtml" for="@Model" />
+}
+
+@if (Model.IPv4Informations.Count() > 0)
+{
+	<div style="width:100%; height:490px; overflow-y:scroll; overflow-x:scroll;">
+		<table class="border">
+			<tr>
+				<th>
+					Id
+				</th>
+				<th>
+					Address
+				</th>
+				<th>
+					Source
+				</th>
+				<th>
+					Retrieve Time
+				</th>
+				<th>
+					ASN
+				</th>
+				<th>
+					ISP
+				</th>
+				<th>
+					Continent Code
+				</th>
+				<th>
+					Continent Name
+				</th>
+				<th>
+					Country Code
+				</th>
+				<th>
+					Country Name
+				</th>
+				<th>
+					Region Code
+				</th>
+				<th>
+					Region Name
+				</th>
+				<th>
+					City
+				</th>
+				<th>
+					Postal Code
+				</th>
+				<th>
+					Latitude
+				</th>
+				<th>
+					Longitude
+				</th>
+				<th>
+					Time Zone
+				</th>
+				<th>
+					Domain
+				</th>
+				<th>
+					Load KeyCDN
+				</th>
+				<th>
+					Load IPInfo
+				</th>
+				<th>
+					Load IPStack
+				</th>
+			</tr>
+
+			@foreach (GeoIP.Models.IPv4.Information IPv4Information in Model.IPv4Informations)
+			{
+				<tr class="@IPv4Information.Source">
+					<td class="center">
+						@IPv4Information.Id
+					</td>
+
+					<td class="center">
+						@IPv4Information.Representation()
+					</td>
+
+					<td class="center">
+						@IPv4Information.Source
+					</td>
+
+					<td class="center">
+						@IPv4Information.RetrieveTime
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.ASN != null)
+						{
+							@: @IPv4Information.ASN
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td>
+						@if (IPv4Information.ISP != null)
+						{
+							@: @IPv4Information.ISP.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.ContinentCode != null)
+						{
+							@: @IPv4Information.ContinentCode.Code
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.ContinentName != null)
+						{
+							@: @IPv4Information.ContinentName.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.CountryCode != null)
+						{
+							@: @IPv4Information.CountryCode.Code
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.CountryName != null)
+						{
+							@: @IPv4Information.CountryName.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.RegionCode != null)
+						{
+							@: @IPv4Information.RegionCode.Code
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.RegionName != null)
+						{
+							@: @IPv4Information.RegionName.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.City != null)
+						{
+							@: @IPv4Information.City.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.PostalCode != null)
+						{
+							@: @IPv4Information.PostalCode.Code
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.Latitude != null)
+						{
+							<a target="_blank" asp-controller="Map" asp-action="IPv4Information" asp-route-Id="@IPv4Information.Id">
+								@(((float)IPv4Information.Latitude).ToString(CultureInfo.InvariantCulture))
+							</a>
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.Longitude != null)
+						{
+							<a target="_blank" asp-controller="Map" asp-action="IPv4Information" asp-route-Id="@IPv4Information.Id">
+								@(((float)IPv4Information.Longitude).ToString(CultureInfo.InvariantCulture))
+							</a>
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.TimeZone != null)
+						{
+							@: @IPv4Information.TimeZone.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (IPv4Information.Domain != null)
+						{
+							@: @IPv4Information.Domain
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@*@if (!await IPv4Information.IsLoadedAsync(Source.KeyCDN))
+						{
+							string DivId = IdGuid.New();
+
+							<div id="@DivId">
+								<form method="get"
+									  data-ajax="true"
+									  data-ajax-method="get"
+									  data-ajax-url="/KeyCDN/Load"
+									  data-ajax-update="#@DivId">
+
+									<input hidden type="text" name="IPv4AddressString" value="@IPv4Information.Representation()" />
+
+									<button type="submit" class="btn btn-sm btn-outline-success">
+										Load KeyCDN
+									</button>
+								</form>
+							</div>
+						}*@
+					</td>
+
+					<td class="center">
+						@*@if (!await IPv4Information.IsLoadedAsync(Source.IPInfo))
+						{
+							string DivId = IdGuid.New();
+
+							<div id="@DivId">
+								<form method="get"
+									  data-ajax="true"
+									  data-ajax-method="get"
+									  data-ajax-url="/IPInfo/Load"
+									  data-ajax-update="#@DivId">
+
+									<input hidden type="text" name="IPv4AddressString" value="@IPv4Information.Representation()" />
+
+									<button type="submit" class="btn btn-sm btn-outline-primary">
+										Load IPInfo
+									</button>
+								</form>
+							</div>
+						}*@
+					</td>
+
+					<td class="center">
+						@*@if (!await IPv4Information.IsLoadedAsync(Source.IPStack))
+						{
+							string DivId = IdGuid.New();
+
+							<div id="@DivId">
+								<form method="get"
+									  data-ajax="true"
+									  data-ajax-method="get"
+									  data-ajax-url="/IPStack/Load"
+									  data-ajax-update="#@DivId">
+
+									<input hidden type="text" name="IPv4AddressString" value="@IPv4Information.Representation()" />
+
+									<button type="submit" class="btn btn-sm btn-outline-danger">
+										Load IPStack
+									</button>
+								</form>
+							</div>
+						}*@
+					</td>
+				</tr>
+			}
+		</table>
+	</div>
+}

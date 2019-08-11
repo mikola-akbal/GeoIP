@@ -1,5 +1,6 @@
 ﻿using System;
 using GeoIP.Classes;
+using GeoIP.Models.Query;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -507,6 +508,69 @@ namespace GeoIP.Models.IPv4
 			}
 
 			TimeZone = TimeZoneEntry;
+		}
+
+		// 212.69.15.0
+		public string Representation()
+		{
+			return Classes.IPv4.Address.ToString(Address);
+		}
+
+		/* Если Source указан, возвращает булево - загружены ли сведения для указанного адреса из указанного источника
+		 * Если Source НЕ указан, возвращает булево - загружены ли сведения для указанного адреса из любого источника
+		*/
+		public static async Task<bool> IsLoadedAsync(UInt32 Address, Source? Source = null)
+		{
+			// Transact-SQL
+			string Query = $"SELECT COUNT_BIG(*) AS Count FROM IPv4Informations WHERE Address = {(Int32)Address}";
+
+			if (Source != null)
+			{
+				Query += $" AND Source = {(Byte)Source}";
+			}
+
+			CountBig CountBig;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			if (CountBig.Count > 0)
+			{
+				return true;
+			}
+
+			return false;
+		}
+
+		/* Возвращает булево - загружены ли сведения для этого адреса из указанного источника
+		 * Считаем, что текущий экземпляр уже сохранён в базе, т.е. сведения для него уже загружены
+		*/
+		public async Task<bool> IsLoadedAsync(Source Source)
+		{
+			if (this.Source == Source)
+			{
+				return true;
+			}
+
+			return await IsLoadedAsync(Address, Source);
+		}
+
+		// Общее количество записей в таблице
+		public static async Task<UInt64> GetRecordsCountAsync()
+		{
+			// Transact-SQL
+			string Query = "SELECT COUNT_BIG(*) AS Count FROM IPv4Informations";
+
+			CountBig CountBig;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
+			}
+
+			return (UInt64)CountBig.Count;
 		}
 	}
 
