@@ -1,191 +1,188 @@
 ﻿@model PortionViewModel
 
-@if (Model.HasGreaterSkip() || Model.HasLessSkip())
-{
-	<div class="center" style="margin-bottom:0.7em;">
-		@* Вверх *@
-		<div style="display:inline-block; margin:0.2em 0em;">
-			@if (Model.HasGreaterSkip())
-			{
-				<form method="@Model.Navigation.Method"
-					  data-ajax="true"
-					  data-ajax-method="@Model.Navigation.Method"
-					  data-ajax-url="@Model.Navigation.Url"
-					  data-ajax-update="@Model.Navigation.Update">
-
-					@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
-					{
-						<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
-					}
-
-					<input hidden type="number" name="Skip" value="@Model.GreaterSkip()" />
-
-					<button type="submit" class="btn btn-sm btn-outline-success">
-						<img src="/images/portion/arrow.up.24.png" asp-append-version="true" />
-					</button>
-				</form>
-			}
-			else
-			{
-				<button disabled class="btn btn-sm btn-outline-secondary">
-					<img src="/images/portion/arrow.up.disabled.24.png" asp-append-version="true" />
-				</button>
-			}
-		</div>
-
-		@* Вниз *@
-		<div style="display:inline-block; margin:0.2em 0em;">
-			@if (Model.HasLessSkip())
-			{
-				<form method="@Model.Navigation.Method"
-					  data-ajax="true"
-					  data-ajax-method="@Model.Navigation.Method"
-					  data-ajax-url="@Model.Navigation.Url"
-					  data-ajax-update="@Model.Navigation.Update">
-
-					@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
-					{
-						<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
-					}
-
-					<input hidden type="number" name="Skip" value="@Model.LessSkip()" />
-
-					<button type="submit" class="btn btn-sm btn-outline-success">
-						<img src="/images/portion/arrow.down.24.png" asp-append-version="true" />
-					</button>
-				</form>
-			}
-			else
-			{
-				<button disabled class="btn btn-sm btn-outline-secondary">
-					<img src="/images/portion/arrow.down.disabled.24.png" asp-append-version="true" />
-				</button>
-			}
-		</div>
-
-		@* В самый верх *@
-		<div style="display:inline-block; margin:0.2em 0em 0.2em 1em;">
-			@if (Model.HasGreaterSkip())
-			{
-				<form method="@Model.Navigation.Method"
-					  data-ajax="true"
-					  data-ajax-method="@Model.Navigation.Method"
-					  data-ajax-url="@Model.Navigation.Url"
-					  data-ajax-update="@Model.Navigation.Update">
-
-					@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
-					{
-						<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
-					}
-
-					<input hidden type="number" name="Skip" value="@Model.GreatestSkip()" />
-
-					<button type="submit" class="btn btn-sm btn-outline-danger">
-						<img src="/images/portion/arrow.top.24.png" asp-append-version="true" />
-					</button>
-				</form>
-			}
-			else
-			{
-				<button disabled class="btn btn-sm btn-outline-secondary">
-					<img src="/images/portion/arrow.top.disabled.24.png" asp-append-version="true" />
-				</button>
-			}
-		</div>
-
-		@* В самый низ *@
-		<div style="display:inline-block; margin:0.2em 0em;">
-			@if (Model.HasLessSkip())
-			{
-				<form method="@Model.Navigation.Method"
-					  data-ajax="true"
-					  data-ajax-method="@Model.Navigation.Method"
-					  data-ajax-url="@Model.Navigation.Url"
-					  data-ajax-update="@Model.Navigation.Update">
-
-					@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
-					{
-						<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
-					}
-
-					<input hidden type="number" name="Skip" value="@Model.LowestSkip()" />
-
-					<button type="submit" class="btn btn-sm btn-outline-danger">
-						<img src="/images/portion/arrow.bottom.24.png" asp-append-version="true" />
-					</button>
-				</form>
-			}
-			else
-			{
-				<button disabled class="btn btn-sm btn-outline-secondary">
-					<img src="/images/portion/arrow.bottom.disabled.24.png" asp-append-version="true" />
-				</button>
-			}
-		</div>
-
-		@* Обновить *@
-		<div style="display:inline-block; margin:0.2em 0em 0.2em 1em;">
+<div class="center" style="margin-bottom:0.7em;">
+	@* Вверх *@
+	<div style="display:inline-block; margin:0.2em 0em;">
+		@if (Model.HasGreaterSkip())
+		{
 			<form method="@Model.Navigation.Method"
-				  data-ajax="true"
-				  data-ajax-method="@Model.Navigation.Method"
-				  data-ajax-url="@Model.Navigation.Url"
-				  data-ajax-update="@Model.Navigation.Update">
+					data-ajax="true"
+					data-ajax-method="@Model.Navigation.Method"
+					data-ajax-url="@Model.Navigation.Url"
+					data-ajax-update="@Model.Navigation.Update">
 
 				@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
 				{
 					<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
 				}
 
-				<input hidden type="number" name="Skip" value="@Model.Skip" />
+				<input hidden type="number" name="Skip" value="@Model.GreaterSkip()" />
 
-				<button type="submit" class="btn btn-sm btn-outline-primary">
-					<img src="/images/portion/refresh.24.png" asp-append-version="true" />
+				<button type="submit" class="btn btn-sm btn-outline-success">
+					<img src="/images/portion/arrow.up.24.png" asp-append-version="true" />
 				</button>
 			</form>
-		</div>
-
-		@* Настройки *@
-
-		@{
-			string SettingsButtonDivId = IdGuid.New();
-			string SettingsBodyDivId = IdGuid.New();
 		}
-
-		<div id="@SettingsButtonDivId" style="display:inline-block; margin:0.2em 0em 0.2em 1em;">
-			<button class="btn btn-sm btn-outline-info" onclick="document.getElementById('@SettingsButtonDivId').style.display = 'none'; document.getElementById('@SettingsBodyDivId').style.display = 'inline-block';">
-				<img src="/images/portion/gear.24.png" asp-append-version="true" />
+		else
+		{
+			<button disabled class="btn btn-sm btn-outline-secondary">
+				<img src="/images/portion/arrow.up.disabled.24.png" asp-append-version="true" />
 			</button>
- 		</div>
+		}
+	</div>
 
-		<div id="@SettingsBodyDivId" style="display:none; margin:0.2em 0em 0.2em 1em;">
+	@* Вниз *@
+	<div style="display:inline-block; margin:0.2em 0em;">
+		@if (Model.HasLessSkip())
+		{
 			<form method="@Model.Navigation.Method"
-				  data-ajax="true"
-				  data-ajax-method="@Model.Navigation.Method"
-				  data-ajax-url="@Model.Navigation.Url"
-				  data-ajax-update="@Model.Navigation.Update">
+					data-ajax="true"
+					data-ajax-method="@Model.Navigation.Method"
+					data-ajax-url="@Model.Navigation.Url"
+					data-ajax-update="@Model.Navigation.Update">
 
 				@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
 				{
 					<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
 				}
 
-				@{
-					/* Ширину поля для ввода Skip-а делаем по величине RecordsCount -
-					** пользователь будет вводить Skip от 0 до этого значения
-					*/
-					int RecordsCountLength = Model.RecordsCount.ToString().Length;
-					double InputWidth = 3.0 + RecordsCountLength * 0.5;
-					string InputWidthAsString = InputWidth.ToString(System.Globalization.CultureInfo.InvariantCulture) + "em";
-				}
+				<input hidden type="number" name="Skip" value="@Model.LessSkip()" />
 
-				Skip =
-				<input type="number" name="Skip" value="@Model.Skip" class="center" style="width:@InputWidthAsString;" />
-				of @Model.RecordsCount
-
-				<button type="submit" class="btn btn-sm btn-outline-info">
-					<img src="/images/portion/arrow.right.arc.24.png" asp-append-version="true" />
+				<button type="submit" class="btn btn-sm btn-outline-success">
+					<img src="/images/portion/arrow.down.24.png" asp-append-version="true" />
 				</button>
 			</form>
-		</div>
+		}
+		else
+		{
+			<button disabled class="btn btn-sm btn-outline-secondary">
+				<img src="/images/portion/arrow.down.disabled.24.png" asp-append-version="true" />
+			</button>
+		}
 	</div>
-}
+
+	@* В самый верх *@
+	<div style="display:inline-block; margin:0.2em 0em 0.2em 1em;">
+		@if (Model.HasGreaterSkip())
+		{
+			<form method="@Model.Navigation.Method"
+					data-ajax="true"
+					data-ajax-method="@Model.Navigation.Method"
+					data-ajax-url="@Model.Navigation.Url"
+					data-ajax-update="@Model.Navigation.Update">
+
+				@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
+				{
+					<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
+				}
+
+				<input hidden type="number" name="Skip" value="@Model.GreatestSkip()" />
+
+				<button type="submit" class="btn btn-sm btn-outline-danger">
+					<img src="/images/portion/arrow.top.24.png" asp-append-version="true" />
+				</button>
+			</form>
+		}
+		else
+		{
+			<button disabled class="btn btn-sm btn-outline-secondary">
+				<img src="/images/portion/arrow.top.disabled.24.png" asp-append-version="true" />
+			</button>
+		}
+	</div>
+
+	@* В самый низ *@
+	<div style="display:inline-block; margin:0.2em 0em;">
+		@if (Model.HasLessSkip())
+		{
+			<form method="@Model.Navigation.Method"
+					data-ajax="true"
+					data-ajax-method="@Model.Navigation.Method"
+					data-ajax-url="@Model.Navigation.Url"
+					data-ajax-update="@Model.Navigation.Update">
+
+				@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
+				{
+					<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
+				}
+
+				<input hidden type="number" name="Skip" value="@Model.LowestSkip()" />
+
+				<button type="submit" class="btn btn-sm btn-outline-danger">
+					<img src="/images/portion/arrow.bottom.24.png" asp-append-version="true" />
+				</button>
+			</form>
+		}
+		else
+		{
+			<button disabled class="btn btn-sm btn-outline-secondary">
+				<img src="/images/portion/arrow.bottom.disabled.24.png" asp-append-version="true" />
+			</button>
+		}
+	</div>
+
+	@* Обновить *@
+	<div style="display:inline-block; margin:0.2em 0em 0.2em 1em;">
+		<form method="@Model.Navigation.Method"
+				data-ajax="true"
+				data-ajax-method="@Model.Navigation.Method"
+				data-ajax-url="@Model.Navigation.Url"
+				data-ajax-update="@Model.Navigation.Update">
+
+			@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
+			{
+				<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
+			}
+
+			<input hidden type="number" name="Skip" value="@Model.Skip" />
+
+			<button type="submit" class="btn btn-sm btn-outline-primary">
+				<img src="/images/portion/refresh.24.png" asp-append-version="true" />
+			</button>
+		</form>
+	</div>
+
+	@* Настройки *@
+
+	@{
+		string SettingsButtonDivId = IdGuid.New();
+		string SettingsBodyDivId = IdGuid.New();
+	}
+
+	<div id="@SettingsButtonDivId" style="display:inline-block; margin:0.2em 0em 0.2em 1em;">
+		<button class="btn btn-sm btn-outline-info" onclick="document.getElementById('@SettingsButtonDivId').style.display = 'none'; document.getElementById('@SettingsBodyDivId').style.display = 'inline-block';">
+			<img src="/images/portion/gear.24.png" asp-append-version="true" />
+		</button>
+ 	</div>
+
+	<div id="@SettingsBodyDivId" style="display:none; margin:0.2em 0em 0.2em 1em;">
+		<form method="@Model.Navigation.Method"
+				data-ajax="true"
+				data-ajax-method="@Model.Navigation.Method"
+				data-ajax-url="@Model.Navigation.Url"
+				data-ajax-update="@Model.Navigation.Update">
+
+			@foreach (PortionViewModel.navigation.Input Input in Model.Navigation.Inputs)
+			{
+				<input hidden type="@Input.Type" name="@Input.Name" value="@Input.Value" />
+			}
+
+			@{
+				/* Ширину поля для ввода Skip-а делаем по величине RecordsCount -
+				** пользователь будет вводить Skip от 0 до этого значения
+				*/
+				int RecordsCountLength = Model.RecordsCount.ToString().Length;
+				double InputWidth = 3.0 + RecordsCountLength * 0.5;
+				string InputWidthAsString = InputWidth.ToString(System.Globalization.CultureInfo.InvariantCulture) + "em";
+			}
+
+			Skip =
+			<input type="number" name="Skip" value="@Model.Skip" class="center" style="width:@InputWidthAsString;" />
+			of @Model.RecordsCount
+
+			<button type="submit" class="btn btn-sm btn-outline-info">
+				<img src="/images/portion/arrow.right.arc.24.png" asp-append-version="true" />
+			</button>
+		</form>
+	</div>
+</div>
