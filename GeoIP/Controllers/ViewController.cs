@@ -11,6 +11,8 @@ namespace GeoIP.Controllers
 {
 	public class ViewController : BaseController
 	{
+		/******************* IPv4Information ************************************************************/
+
 		public class IPv4InformationPortionViewModel : PortionViewModel
 		{
 			public IEnumerable<Models.IPv4.Information> IPv4Informations { get; set; }
@@ -74,6 +76,62 @@ namespace GeoIP.Controllers
 			IPv4Information.IPv4InformationPortion = await IPv4InformationPortionModel();
 
 			return View(IPv4Information);
+		}
+
+		/******************* AS **************************************************************************/
+
+		public class ASPortionViewModel : PortionViewModel
+		{
+			public IEnumerable<AS> ASs { get; set; }
+		}
+
+		[NonAction]
+		private async Task<ASPortionViewModel> ASPortionModel(UInt32 Skip = 0)
+		{
+			ASPortionViewModel ASPortionViewModel = new ASPortionViewModel();
+
+			ASPortionViewModel.Skip = Skip;
+
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				ASPortionViewModel.RecordsCount = (UInt32)await Models.AS.GetRecordsCountAsync();
+
+				ASPortionViewModel.NormalizeSkip();
+
+				ASPortionViewModel.ASs = await
+					(from aS in dbContext.ASs
+					 orderby aS.Id descending
+					 select aS)
+					.Skip((int)ASPortionViewModel.Skip)
+					.Take((int)ASPortionViewModel.RecordsPerPortion)
+					.ToListAsync();
+
+				ASPortionViewModel.ASs = ASPortionViewModel.ASs.Reverse();
+			}
+
+			return ASPortionViewModel;
+		}
+
+		[HttpGet]
+		public async Task<PartialViewResult> ASPortion(UInt32 Skip = 0)
+		{
+			ASPortionViewModel ASPortionViewModel = await ASPortionModel(Skip);
+
+			return PartialView(ASPortionViewModel);
+		}
+
+		public class ASViewModel
+		{
+			public ASPortionViewModel ASPortion { get; set; }
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> AS()
+		{
+			ASViewModel ASViewModel = new ASViewModel();
+			ASViewModel.ASPortion = await ASPortionModel();
+
+			return View(ASViewModel);
 		}
 	}
 }

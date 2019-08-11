@@ -1,0 +1,153 @@
+﻿@model ViewController.ASPortionViewModel
+
+@{
+	Model.Navigation.Url = "/View/ASPortion";
+	Model.Navigation.Update = "#ASPortion";
+
+	<partial name="/Views/Portion/NavigationPartial.cshtml" for="@Model" />
+}
+
+@if (Model.ASs.Count() > 0)
+{
+	<div style="width:100%; height:490px; overflow-y:scroll; overflow-x:scroll;">
+		<table class="border">
+			<tr>
+				<th>
+					Id
+				</th>
+				<th>
+					ASN
+				</th>
+				<th>
+					AS Name
+				</th>
+				<th>
+					Nominal Country Code
+				</th>
+				<th>
+					IP Count
+				</th>
+				<th>
+					Allocated
+				</th>
+				<th>
+					Domain
+				</th>
+				<th>
+					Registry
+				</th>
+				<th>
+					Type
+				</th>
+				<th>
+					Retrieve Time
+				</th>
+				<th>
+					Statistics
+				</th>
+				<th>
+					IPv4 NetBlocks Count
+				</th>
+				<th>
+					IPv4 NetBlocks
+				</th>
+			</tr>
+
+			@foreach (AS AS in Model.ASs)
+			{
+				<tr>
+					<td class="center">
+						@AS.Id
+					</td>
+
+					<td class="center">
+						@AS.Number
+					</td>
+
+					<td>
+						@if (AS.Name != null)
+						{
+							@: @AS.Name
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (AS.NominalCountryCode != null)
+						{
+							@: @AS.NominalCountryCode
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td style="text-align:right;">
+						@AS.IPCount
+					</td>
+
+					<td>
+						@AS.Allocated
+					</td>
+
+					<td class="center">
+						@if (AS.Domain != null)
+						{
+							@: @AS.Domain
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (AS.Registry != null)
+						{
+							@: @AS.Registry
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (AS.Type != null)
+						{
+							@: @AS.Type
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@AS.RetrieveTime
+					</td>
+
+					<td class="center">
+						@*<a target="_blank" href="/IPInfo/IPv4/AS/Statistics?ASN=@AS.Number">
+							Statistics
+						</a>*@
+					</td>
+
+					<td class="center">
+						@await GeoIP.Models.IPv4.NetBlock.GetCountAsync(AS.Number)
+					</td>
+
+					<td class="center">
+						@*<a target="_blank" href="/IPInfo/IPv4/NetBlock/List?ASN=@AS.Number">
+							Net Blocks
+						</a>*@
+					</td>
+				</tr>
+			}
+		</table>
+	</div>
+}
