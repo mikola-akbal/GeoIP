@@ -1,0 +1,125 @@
+﻿@model ViewController.IPv4NetBlockPortionViewModel
+
+@{
+	Model.Navigation.Url = "/View/IPv4NetBlockPortion";
+	Model.Navigation.Update = "#IPv4NetBlockPortion";
+
+	if (Model.ASN != null)
+	{
+		Model.Navigation.Inputs.Add(
+			new PortionViewModel.navigation.Input(
+				"number",
+				"ASN",
+				((UInt32)Model.ASN).ToString()));
+	}
+
+	<partial name="/Views/Portion/NavigationPartial.cshtml" for="@Model" />
+}
+
+@if (Model.NetBlocks.Count() > 0)
+{
+	<div style="width:100%; height:450px; overflow-y:scroll; overflow-x:scroll;">
+		<table class="border">
+			<tr>
+				<th>
+					Id
+				</th>
+				<th>
+					ASN
+				</th>
+				<th>
+					Address
+				</th>
+				<th>
+					Mask
+				</th>
+				<th>
+					Description
+				</th>
+				<th>
+					Nominal Country Code
+				</th>
+				<th>
+					Nominal Country Name
+				</th>
+				<th>
+					Capacity
+				</th>
+				<th>
+					Retrieve Time
+				</th>
+				<th>
+					Statistics
+				</th>
+			</tr>
+
+			@foreach (GeoIP.Models.IPv4.NetBlock NetBlock in Model.NetBlocks)
+			{
+				<tr>
+					<td class="center">
+						@NetBlock.Id
+					</td>
+
+					<td class="center">
+						@NetBlock.ASN
+					</td>
+
+					<td class="center">
+						@GeoIP.Classes.IPv4.Address.ToString(NetBlock.Address)
+					</td>
+
+					<td class="center">
+						@NetBlock.Mask
+					</td>
+
+					<td>
+						@if (NetBlock.Description != null)
+						{
+							@: @NetBlock.Description
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (NetBlock.NominalCountryCode != null)
+						{
+							@: @NetBlock.NominalCountryCode
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td class="center">
+						@if (NetBlock.NominalCountryCode != null)
+						{
+							@: @Country.Name(NetBlock.NominalCountryCode)
+						}
+						else
+						{
+							@: <span class="NULL">NULL</span>
+						}
+					</td>
+
+					<td style="text-align:right;">
+						@NetBlock.Capacity()
+					</td>
+
+					<td class="center">
+						@NetBlock.RetrieveTime
+					</td>
+
+					<td class="center">
+						@*<a target="_blank" href="/IPInfo/IPv4/NetBlock/Statistics?Id=@NetBlock.Id">
+							Statistics
+						</a>*@
+					</td>
+				</tr>
+			}
+		</table>
+	</div>
+}

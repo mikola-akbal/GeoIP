@@ -1,0 +1,23 @@
+﻿@model ViewController.IPv4NetBlockViewModel
+
+@{
+	ViewData["Title"] = "IPv4 NetBlock List";
+}
+
+@if (Model.IPv4NetBlockPortion.ASN != null)
+{
+	<table class="border">
+		<tr>
+			<td>
+				ASN:
+			</td>
+			<td>
+				@Model.IPv4NetBlockPortion.ASN
+			</td>
+		</tr>
+	</table>
+}
+
+<div id="IPv4NetBlockPortion">
+	<partial name="IPv4NetBlockPortion" for="@Model.IPv4NetBlockPortion" />
+</div>

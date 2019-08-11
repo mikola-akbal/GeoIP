@@ -142,9 +142,9 @@
 					</td>
 
 					<td class="center">
-						@*<a target="_blank" href="/IPInfo/IPv4/NetBlock/List?ASN=@AS.Number">
-							Net Blocks
-						</a>*@
+						<a target="_blank" asp-controller="View" asp-action="IPv4NetBlock" asp-route-ASN="@AS.Number">
+							IPv4NetBlocks
+						</a>
 					</td>
 				</tr>
 			}

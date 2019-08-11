@@ -78,6 +78,90 @@ namespace GeoIP.Controllers
 			return View(IPv4Information);
 		}
 
+		/******************* IPv4NetBlock ****************************************************************/
+
+		public class IPv4NetBlockPortionViewModel : PortionViewModel
+		{
+			/* Если ASN указан, то порция списка нетблоков, принадлежащих этому ASN
+			 * Если не указан - то порция полного списка нетблоков
+			*/
+			public UInt32? ASN { get; set; }
+			public IEnumerable<Models.IPv4.NetBlock> NetBlocks { get; set; }
+		}
+
+		/* Если ASN указан, то порция списка нетблоков, принадлежащих этому ASN
+		 * Если не указан - то порция полного списка нетблоков
+		*/
+		[NonAction]
+		private async Task<IPv4NetBlockPortionViewModel> IPv4NetBlockPortionModel(UInt32? ASN, UInt32 Skip = 0)
+		{
+			IPv4NetBlockPortionViewModel IPv4NetBlockPortionViewModel = new IPv4NetBlockPortionViewModel();
+
+			IPv4NetBlockPortionViewModel.ASN = ASN;
+			IPv4NetBlockPortionViewModel.Skip = Skip;
+
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				IPv4NetBlockPortionViewModel.RecordsCount = (UInt32)await Models.IPv4.NetBlock.GetCountAsync(ASN);
+
+				IPv4NetBlockPortionViewModel.NormalizeSkip();
+
+				if (ASN != null)
+				{
+					IPv4NetBlockPortionViewModel.NetBlocks = await
+						(from ipv4netblock in dbContext.IPv4NetBlocks
+						 where ipv4netblock.ASN == (UInt32)ASN
+						 orderby ipv4netblock.Id descending
+						 select ipv4netblock)
+						.Skip((int)IPv4NetBlockPortionViewModel.Skip)
+						.Take((int)IPv4NetBlockPortionViewModel.RecordsPerPortion)
+						.ToListAsync();
+				}
+				else
+				{
+					IPv4NetBlockPortionViewModel.NetBlocks = await
+						(from ipv4netblock in dbContext.IPv4NetBlocks
+						 orderby ipv4netblock.Id descending
+						 select ipv4netblock)
+						.Skip((int)IPv4NetBlockPortionViewModel.Skip)
+						.Take((int)IPv4NetBlockPortionViewModel.RecordsPerPortion)
+						.ToListAsync();
+				}
+
+				IPv4NetBlockPortionViewModel.NetBlocks = IPv4NetBlockPortionViewModel.NetBlocks.Reverse();
+			}
+
+			return IPv4NetBlockPortionViewModel;
+		}
+
+		/* Если ASN указан, то порция списка нетблоков, принадлежащих этому ASN
+		 * Если не указан - то порция полного списка нетблоков
+		*/
+		[HttpGet]
+		public async Task<PartialViewResult> IPv4NetBlockPortion(UInt32? ASN, UInt32 Skip = 0)
+		{
+			IPv4NetBlockPortionViewModel IPv4NetBlockPortionViewModel = await IPv4NetBlockPortionModel(ASN, Skip);
+
+			return PartialView(IPv4NetBlockPortionViewModel);
+		}
+
+		public class IPv4NetBlockViewModel
+		{
+			public IPv4NetBlockPortionViewModel IPv4NetBlockPortion { get; set; }
+		}
+
+		/* Если ASN указан, то список нетблоков, принадлежащих этому ASN
+		 * Если не указан - то полный список нетблоков
+		*/
+		[HttpGet]
+		public async Task<IActionResult> IPv4NetBlock(UInt32? ASN)
+		{
+			IPv4NetBlockViewModel IPv4NetBlockViewModel = new IPv4NetBlockViewModel();
+			IPv4NetBlockViewModel.IPv4NetBlockPortion = await IPv4NetBlockPortionModel(ASN);
+
+			return View(IPv4NetBlockViewModel);
+		}
+
 		/******************* AS **************************************************************************/
 
 		public class ASPortionViewModel : PortionViewModel
