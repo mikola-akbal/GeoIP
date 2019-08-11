@@ -31,6 +31,17 @@ namespace GeoIP
 			// Конфигурируем ApplicationDbContext
 			ApplicationDbContext.Configure(Configuration);
 
+			services.AddCors(options =>
+			{
+				options.AddPolicy("IPStackPolicy",
+					builder =>
+					{
+						builder.WithOrigins("https://ipstack.com")
+											.AllowAnyHeader()
+											.AllowAnyMethod();
+					});
+			});
+
 			services.AddHostedService<AliveService>();
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
