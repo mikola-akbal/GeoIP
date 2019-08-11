@@ -31,8 +31,6 @@ namespace GeoIP
 			// Конфигурируем ApplicationDbContext
 			ApplicationDbContext.Configure(Configuration);
 
-			//services.AddHttpClient();
-
 			services.AddHostedService<AliveService>();
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);

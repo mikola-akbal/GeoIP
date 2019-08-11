@@ -14,8 +14,6 @@ namespace GeoIP.Classes.IPv4
 {
 	public static class IPInfo
 	{
-		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
-
 		public static async Task RetrieveWebCycle()
 		{
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
@@ -86,13 +84,15 @@ namespace GeoIP.Classes.IPv4
 			}
 		}
 
-		public static async Task RetrieveWebSingle(UInt32 Address)
+		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
+
+		private static async Task RetrieveWebSingle(UInt32 Address)
 		{
 			string RequestString = "https://ipinfo.io/" + IPv4.Address.ToString(Address);
 
 			HttpRequestMessage Request = new HttpRequestMessage(HttpMethod.Get, RequestString);
 			Request.Headers.Add("Accept", "text/html");
-			Request.Headers.Add("User-Agent", "HttpClientFactory");
+			Request.Headers.Add("User-Agent", "HttpClient");
 
 			HttpClient Client = new HttpClient();
 
@@ -426,16 +426,15 @@ namespace GeoIP.Classes.IPv4
 					dbContext.Entry(IPv4Information).State = EntityState.Added;
 				}
 
-				await IPv4Information.SetCityAsync(dbContext, City);
-				await IPv4Information.SetRegionNameAsync(dbContext, RegionName);
-				await IPv4Information.SetPostalCodeAsync(dbContext, PostalCode);
-				IPv4Information.Latitude = Latitude;
-				IPv4Information.Longitude = Longitude;
-				await IPv4Information.SetCountryCodeAsync(dbContext, CountryCode);
-				await IPv4Information.SetCountryNameAsync(dbContext, CountryName);
-
 				IPv4Information.ASN = ASN;
 				await IPv4Information.SetISPAsync(dbContext, ISP);
+				await IPv4Information.SetCountryCodeAsync(dbContext, CountryCode);
+				await IPv4Information.SetCountryNameAsync(dbContext, CountryName);
+				await IPv4Information.SetRegionNameAsync(dbContext, RegionName);
+				await IPv4Information.SetCityAsync(dbContext, City);
+				IPv4Information.Latitude = Latitude;
+				IPv4Information.Longitude = Longitude;
+				await IPv4Information.SetPostalCodeAsync(dbContext, PostalCode);
 
 				IPv4Information.Domain = Domain;
 

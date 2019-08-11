@@ -12,7 +12,7 @@ namespace GeoIP.Services
 
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(5));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
 			return Task.CompletedTask;
 		}
 
@@ -32,7 +32,11 @@ namespace GeoIP.Services
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("AliveService.IPInfoRetrieveWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\". InnerExceptionType = {Exception.InnerException?.GetType().Name}. InnerExceptionMessage = \"{Exception.InnerException?.Message}\".");
+				Message.Write("AliveService.IPInfoRetrieveWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				if (Exception.InnerException != null)
+				{
+					Message.Write("AliveService.IPInfoRetrieveWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+				}
 			}
 			finally
 			{
@@ -40,10 +44,41 @@ namespace GeoIP.Services
 			}
 		}
 
+		private static Mutex KeyCDNRetrieveAPICycleMutex = new Mutex();
+
+		private static void KeyCDNRetrieveAPICycle()
+		{
+			if (!KeyCDNRetrieveAPICycleMutex.WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = Classes.IPv4.KeyCDN.RetrieveAPICycle();
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.Write("AliveService.KeyCDNRetrieveAPICycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				if (Exception.InnerException != null)
+				{
+					Message.Write("AliveService.KeyCDNRetrieveAPICycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+				}
+			}
+			finally
+			{
+				KeyCDNRetrieveAPICycleMutex.ReleaseMutex();
+			}
+		}
+
 		private void Alive(object state)
 		{
 			Thread IPInfoRetrieveWebCycleThread = new Thread(IPInfoRetrieveWebCycle);
 			IPInfoRetrieveWebCycleThread.Start();
+
+			Thread KeyCDNRetrieveAPICycleThread = new Thread(KeyCDNRetrieveAPICycle);
+			KeyCDNRetrieveAPICycleThread.Start();
 		}
 
 		public Task StopAsync(CancellationToken cancellationToken)
