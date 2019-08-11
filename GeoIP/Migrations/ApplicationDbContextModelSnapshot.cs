@@ -63,31 +63,6 @@ namespace GeoIP.Migrations
                     b.ToTable("ASs");
                 });
 
-            modelBuilder.Entity("GeoIP.Models.Cache", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("Content")
-                        .HasColumnType("NVARCHAR(MAX)");
-
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("DATETIME2(0)");
-
-                    b.Property<string>("URL")
-                        .IsRequired()
-                        .HasMaxLength(900);
-
-                    b.HasKey("Id");
-
-                    b.HasAlternateKey("URL");
-
-                    b.HasIndex("URL");
-
-                    b.ToTable("Caches");
-                });
-
             modelBuilder.Entity("GeoIP.Models.Compression.City", b =>
                 {
                     b.Property<short>("Id")
