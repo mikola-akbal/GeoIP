@@ -10,17 +10,37 @@ namespace GeoIP.Services
 	{
 		private Timer Timer;
 
+		/* Флаги, которыми включай и выключай получение сведений в циклах
+		*/
+		private bool IPInfoWebCycleEnabled = true;
+		private bool KeyCDNAPICycleEnabled = true;
+		private bool KeyCDNWebCycleEnabled = true;
+
+
+
+
+
+
+
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
 			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
 			return Task.CompletedTask;
 		}
 
-		private static Mutex IPInfoRetrieveWebCycleMutex = new Mutex();
 
-		private static void IPInfoRetrieveWebCycle()
+
+
+
+
+
+
+
+		private static Mutex IPInfoWebCycleMutex = new Mutex();
+
+		private static void IPInfoWebCycle()
 		{
-			if (!IPInfoRetrieveWebCycleMutex.WaitOne(0))
+			if (!IPInfoWebCycleMutex.WaitOne(0))
 			{
 				return;
 			}
@@ -32,23 +52,31 @@ namespace GeoIP.Services
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("AliveService.IPInfoRetrieveWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				Message.Write("AliveService.IPInfoWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
 				if (Exception.InnerException != null)
 				{
-					Message.Write("AliveService.IPInfoRetrieveWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+					Message.Write("AliveService.IPInfoWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
 				}
 			}
 			finally
 			{
-				IPInfoRetrieveWebCycleMutex.ReleaseMutex();
+				IPInfoWebCycleMutex.ReleaseMutex();
 			}
 		}
 
-		private static Mutex KeyCDNRetrieveAPICycleMutex = new Mutex();
 
-		private static void KeyCDNRetrieveAPICycle()
+
+
+
+
+
+
+
+		private static Mutex KeyCDNAPICycleMutex = new Mutex();
+
+		private static void KeyCDNAPICycle()
 		{
-			if (!KeyCDNRetrieveAPICycleMutex.WaitOne(0))
+			if (!KeyCDNAPICycleMutex.WaitOne(0))
 			{
 				return;
 			}
@@ -60,26 +88,86 @@ namespace GeoIP.Services
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("AliveService.KeyCDNRetrieveAPICycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				Message.Write("AliveService.KeyCDNAPICycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
 				if (Exception.InnerException != null)
 				{
-					Message.Write("AliveService.KeyCDNRetrieveAPICycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+					Message.Write("AliveService.KeyCDNAPICycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
 				}
 			}
 			finally
 			{
-				KeyCDNRetrieveAPICycleMutex.ReleaseMutex();
+				KeyCDNAPICycleMutex.ReleaseMutex();
 			}
 		}
 
+
+
+
+
+
+
+		private static Mutex KeyCDNWebCycleMutex = new Mutex();
+
+		private static void KeyCDNWebCycle()
+		{
+			if (!KeyCDNWebCycleMutex.WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = Classes.IPv4.KeyCDN.RetrieveWebCycle();
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.Write("AliveService.KeyCDNWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				if (Exception.InnerException != null)
+				{
+					Message.Write("AliveService.KeyCDNWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+				}
+			}
+			finally
+			{
+				KeyCDNWebCycleMutex.ReleaseMutex();
+			}
+		}
+
+
+
+
+
+
+
+
+
 		private void Alive(object state)
 		{
-			Thread IPInfoRetrieveWebCycleThread = new Thread(IPInfoRetrieveWebCycle);
-			IPInfoRetrieveWebCycleThread.Start();
+			if (IPInfoWebCycleEnabled)
+			{
+				Thread IPInfoWebCycleThread = new Thread(IPInfoWebCycle);
+				IPInfoWebCycleThread.Start();
+			}
 
-			Thread KeyCDNRetrieveAPICycleThread = new Thread(KeyCDNRetrieveAPICycle);
-			KeyCDNRetrieveAPICycleThread.Start();
+			if (KeyCDNAPICycleEnabled)
+			{
+				Thread KeyCDNAPICycleThread = new Thread(KeyCDNAPICycle);
+				KeyCDNAPICycleThread.Start();
+			}
+
+			if (KeyCDNWebCycleEnabled)
+			{
+				Thread KeyCDNWebCycleThread = new Thread(KeyCDNWebCycle);
+				KeyCDNWebCycleThread.Start();
+			}
 		}
+
+
+
+
+
+
 
 		public Task StopAsync(CancellationToken cancellationToken)
 		{
