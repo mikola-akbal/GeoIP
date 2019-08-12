@@ -232,11 +232,23 @@ namespace GeoIP.Models.IPv4
 			}
 		}
 
+		/* Для уменьшения числа запросов к БД
+		 * Общее количество нетблоков в таблице постоянно - изменяецца крайне редко
+		 * Запрашиваем это количество один раз и сохраняем в статической переменной
+		 * Если число изменилось - нужно просто перезапустить приложение
+		*/
+		private static UInt64? RecordsCount = null;
+
 		/* Если ASN указан, возвращает количество нетблоков, принадлежащих этому ASN
 		 * Если ASN НЕ указан, возвращает общее количество нетблоков в таблице
 		*/
 		public static async Task<UInt64> GetCountAsync(UInt32? ASN = null)
 		{
+			if (ASN == null && RecordsCount != null)
+			{
+				return (UInt64)RecordsCount;
+			}
+
 			// Transact-SQL
 			string Query = "SELECT COUNT_BIG(*) AS Count FROM IPv4NetBlocks";
 
@@ -251,6 +263,11 @@ namespace GeoIP.Models.IPv4
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
 				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
 #pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			if (ASN == null)
+			{
+				RecordsCount = (UInt64)CountBig.Count;
 			}
 
 			return (UInt64)CountBig.Count;
@@ -275,16 +292,15 @@ namespace GeoIP.Models.IPv4
 				RandomSkip = Count - 1;
 			}
 
+			// Transact-SQL
+			string Query = $"SELECT * FROM IPv4NetBlocks ORDER BY Id OFFSET {RandomSkip} ROWS FETCH NEXT 1 ROWS ONLY";
+
 			NetBlock NetBlock;
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				NetBlock = await
-					(from ipv4netblock in dbContext.IPv4NetBlocks
-					 orderby ipv4netblock.Id ascending
-					 select ipv4netblock)
-					.Skip(RandomSkip)
-					.Take(1)
-					.FirstOrDefaultAsync();
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				NetBlock = await dbContext.IPv4NetBlocks.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
 			}
 
 			return NetBlock;
