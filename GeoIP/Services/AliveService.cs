@@ -40,6 +40,8 @@ namespace GeoIP.Services
 
 		private static void IPInfoWebCycle()
 		{
+			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+
 			if (!IPInfoWebCycleMutex.WaitOne(0))
 			{
 				return;
@@ -76,6 +78,8 @@ namespace GeoIP.Services
 
 		private static void KeyCDNAPICycle()
 		{
+			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+
 			if (!KeyCDNAPICycleMutex.WaitOne(0))
 			{
 				return;
@@ -110,6 +114,8 @@ namespace GeoIP.Services
 
 		private static void KeyCDNWebCycle()
 		{
+			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+
 			if (!KeyCDNWebCycleMutex.WaitOne(0))
 			{
 				return;
