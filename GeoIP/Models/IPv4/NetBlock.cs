@@ -232,6 +232,59 @@ namespace GeoIP.Models.IPv4
 			}
 		}
 
+		/* "Лёгкий" вариант функции GetRandomNotRetrieveAsync()
+		 * Вместо "тяжёлой" выборки всех уже полученных адресов,
+		 * делает "лёгкое" угадывание - выбирает случайный адрес
+		 * и смотрит получен ли он. Если не получен - возвращает этот адрес.
+		 * Делает несколько таких попыток.
+		 * Если угадать не удалось, возвращает null.
+		*/
+		public async Task<UInt32?> GetRandomNotRetrievedLightAsync(Source? Source = null)
+		{
+			UInt32 LessAddress_ = LessAddress();
+			UInt32 Capacity_ = (UInt32)Capacity();
+
+			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+
+			for (UInt32 Index = 0; Index < 5; Index++)
+			{
+				UInt32 RandomOffset = (UInt32)(Capacity_ * Random.NextDouble());
+				if (RandomOffset == Capacity_)
+				{
+					RandomOffset = Capacity_ - 1;
+				}
+
+				UInt32 Address = LessAddress_ + RandomOffset;
+
+				// Transact-SQL
+				string Query = $"SELECT Address AS Value FROM IPv4Informations WHERE Address = {(Int32)Address}";
+
+				if (Source != null)
+				{
+					Query += $" AND Source = {(Byte)Source}";
+				}
+				else
+				{
+					Query += $" GROUP BY Address";
+				}
+
+				Int32Value Int32Value;
+				using (ApplicationDbContext dbContext = new ApplicationDbContext())
+				{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+					Int32Value = await dbContext.Int32Value.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+				}
+
+				if (Int32Value == null)
+				{
+					return Address;
+				}
+			}
+
+			return null;
+		}
+
 		/* Для уменьшения числа запросов к БД
 		 * Общее количество нетблоков в таблице постоянно - изменяецца крайне редко
 		 * Запрашиваем это количество один раз и сохраняем в статической переменной

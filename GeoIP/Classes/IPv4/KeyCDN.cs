@@ -44,7 +44,7 @@ namespace GeoIP.Classes.IPv4
 					 * уже полученные сведения сведениями из других источников,
 					 * верни в вызов этой функции параметр Source.KeyCDN.
 					*/
-					UInt32? Address = await NetBlock.GetRandomNotRetrievedAsync();
+					UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync();
 					if (Address == null)
 					{
 						break;
@@ -282,7 +282,7 @@ namespace GeoIP.Classes.IPv4
 					 * уже полученные сведения сведениями из других источников,
 					 * верни в вызов этой функции параметр Source.KeyCDN.
 					*/
-					UInt32? Address = await NetBlock.GetRandomNotRetrievedAsync();
+					UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync();
 					if (Address == null)
 					{
 						break;

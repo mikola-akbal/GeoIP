@@ -37,6 +37,11 @@ function GeoIPAction() {
 				if (this.status == 200) {
 					var Address = GetHttpRequest.responseText;
 
+					// Если GeoIP не прислала адрес
+					if (Address == null || Address == undefined || Address == "") {
+						resolve();
+					}
+
 					var PreviousDiv = $("div.i_body").html();
 
 					$("input[name='iptocheck']").val(Address);
