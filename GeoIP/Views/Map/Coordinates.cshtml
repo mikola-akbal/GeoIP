@@ -1,0 +1,62 @@
+﻿@model MapController.CoordinatesViewModel
+@inject IConfiguration Configuration
+
+@{
+	ViewData["Title"] = "Координаты";
+}
+
+<div class="row">
+	<div class="col-8">
+		<div id="MapDiv" class="center" style="width:100%; height:500px; border:1px dotted blue;"></div>
+	</div>
+
+	<div class="col-4">
+		<table class="border">
+			<tr>
+				<td>
+					Latitude:
+				</td>
+				<td>
+					@Model.Latitude
+				</td>
+			</tr>
+			<tr>
+				<td>
+					Longitude:
+				</td>
+				<td>
+					@Model.Longitude
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+
+@section Scripts
+{
+	<script type="text/javascript">
+		function LoadMap() {
+			var options = {
+				credentials: "@Configuration["BingMapsAPIKey"]",
+				mapTypeId: Microsoft.Maps.MapTypeId.road,
+				zoom: 12
+			};
+
+			@{
+				string LatitudeAsString = Model.Latitude.ToString(CultureInfo.InvariantCulture);
+				string LongitudeAsString = Model.Longitude.ToString(CultureInfo.InvariantCulture);
+			}
+
+			options["center"] = new Microsoft.Maps.Location(@LatitudeAsString, @LongitudeAsString);
+
+			var map = new Microsoft.Maps.Map(document.getElementById("MapDiv"), options);
+
+			var center = map.getCenter();
+
+			var pin = new Microsoft.Maps.Pushpin(center, { color: "#0000ff", draggable: false });
+			map.entities.push(pin);
+		}
+	</script>
+
+	<script type="text/javascript" src="https://www.bing.com/api/maps/mapcontrol?callback=LoadMap" async defer></script>
+}

@@ -30,7 +30,7 @@ namespace GeoIP.Controllers
 			 * уже полученные сведения сведениями из других источников,
 			 * верни в вызов этой функции параметр Source.IPStack.
 			*/
-			UInt32? Address = await IPv4NetBlock.GetRandomNotRetrievedAsync();
+			UInt32? Address = await IPv4NetBlock.GetRandomNotRetrievedAsync(Source.IPStack);
 			if (Address == null)
 			{
 				return null;
