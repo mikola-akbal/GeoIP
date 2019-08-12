@@ -136,7 +136,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.ISP.GetName((Int16)GrouppingByISPId.Key)
+						@: @await GeoIP.Models.Compression.ISP.GetValue((Int16)GrouppingByISPId.Key)
 					}
 				</h5>
 			</td>
@@ -186,7 +186,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.ContinentCode.GetCode((Int16)GrouppingByContinentCodeId.Key)
+						@: @await GeoIP.Models.Compression.ContinentCode.GetValue((Int16)GrouppingByContinentCodeId.Key)
 					}
 				</h5>
 			</td>
@@ -236,7 +236,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.ContinentName.GetName((Int16)GrouppingByContinentNameId.Key)
+						@: @await GeoIP.Models.Compression.ContinentName.GetValue((Int16)GrouppingByContinentNameId.Key)
 					}
 				</h5>
 			</td>
@@ -280,7 +280,7 @@
 		string CountryCode = null;
 		if (GrouppingByCountryCodeId.Key != null)
 		{
-			CountryCode = await GeoIP.Models.Compression.CountryCode.GetCode((Int16)GrouppingByCountryCodeId.Key);
+			CountryCode = await GeoIP.Models.Compression.CountryCode.GetValue((Int16)GrouppingByCountryCodeId.Key);
 		}
 
 		string RowStyle = "";
@@ -351,7 +351,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.CountryName.GetName((Int16)GrouppingByCountryNameId.Key)
+						@: @await GeoIP.Models.Compression.CountryName.GetValue((Int16)GrouppingByCountryNameId.Key)
 					}
 				</h5>
 			</td>
@@ -404,7 +404,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.RegionCode.GetCode((Int16)GrouppingByRegionCodeId.Key)
+						@: @await GeoIP.Models.Compression.RegionCode.GetValue((Int16)GrouppingByRegionCodeId.Key)
 					}
 				</h5>
 			</td>
@@ -459,7 +459,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.RegionName.GetName((Int16)GrouppingByRegionNameId.Key)
+						@: @await GeoIP.Models.Compression.RegionName.GetValue((Int16)GrouppingByRegionNameId.Key)
 					}
 				</h5>
 			</td>
@@ -509,7 +509,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.City.GetName((Int16)GrouppingByCityId.Key)
+						@: @await GeoIP.Models.Compression.City.GetValue((Int16)GrouppingByCityId.Key)
 					}
 				</h5>
 			</td>
@@ -562,7 +562,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.PostalCode.GetCode((Int16)GrouppingByPostalCodeId.Key)
+						@: @await GeoIP.Models.Compression.PostalCode.GetValue((Int16)GrouppingByPostalCodeId.Key)
 					}
 				</h5>
 			</td>
@@ -617,7 +617,7 @@
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.TimeZone.GetName((Int16)GrouppingByTimeZoneId.Key)
+						@: @await GeoIP.Models.Compression.TimeZone.GetValue((Int16)GrouppingByTimeZoneId.Key)
 					}
 				</h5>
 			</td>

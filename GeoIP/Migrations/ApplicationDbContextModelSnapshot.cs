@@ -66,7 +66,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -80,7 +80,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Code")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -94,7 +94,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -108,7 +108,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Code")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -122,7 +122,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -136,7 +136,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -150,7 +150,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Code")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -164,7 +164,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Code")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -178,7 +178,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
@@ -192,7 +192,7 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Value")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");

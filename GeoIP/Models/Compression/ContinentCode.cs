@@ -16,7 +16,7 @@ namespace GeoIP.Models.Compression
 		*/
 		public Int16 Id { get; set; }
 
-		public string Code { get; set; }
+		public string Value { get; set; }
 
 
 
@@ -24,7 +24,7 @@ namespace GeoIP.Models.Compression
 
 
 
-		public static async Task<string> GetCode(Int16 Id)
+		public static async Task<string> GetValue(Int16 Id)
 		{
 			ContinentCode ContinentCode;
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
@@ -38,7 +38,7 @@ namespace GeoIP.Models.Compression
 
 			if (ContinentCode != null)
 			{
-				return ContinentCode.Code;
+				return ContinentCode.Value;
 			}
 
 			return null;
@@ -49,7 +49,7 @@ namespace GeoIP.Models.Compression
 	{
 		public void Configure(EntityTypeBuilder<ContinentCode> builder)
 		{
-			builder.Property(p => p.Code).HasColumnType("NVARCHAR(MAX)");
+			builder.Property(p => p.Value).HasColumnType("NVARCHAR(MAX)");
 		}
 	}
 }

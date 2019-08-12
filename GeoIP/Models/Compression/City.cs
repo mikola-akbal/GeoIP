@@ -15,14 +15,14 @@ namespace GeoIP.Models.Compression
 		*/
 		public Int16 Id { get; set; }
 
-		public string Name { get; set; }
+		public string Value { get; set; }
 
 
 
 
 
 
-		public static async Task<string> GetName(Int16 Id)
+		public static async Task<string> GetValue(Int16 Id)
 		{
 			City City;
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
@@ -36,7 +36,7 @@ namespace GeoIP.Models.Compression
 
 			if (City != null)
 			{
-				return City.Name;
+				return City.Value;
 			}
 
 			return null;
@@ -47,7 +47,7 @@ namespace GeoIP.Models.Compression
 	{
 		public void Configure(EntityTypeBuilder<City> builder)
 		{
-			builder.Property(p => p.Name).HasColumnType("NVARCHAR(MAX)");
+			builder.Property(p => p.Value).HasColumnType("NVARCHAR(MAX)");
 		}
 	}
 }
