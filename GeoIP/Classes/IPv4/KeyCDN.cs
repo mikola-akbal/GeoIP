@@ -164,7 +164,7 @@ namespace GeoIP.Classes.IPv4
 
 			HttpRequestMessage Request = new HttpRequestMessage(HttpMethod.Get, RequestString);
 			Request.Headers.Add("Accept", "application/json");
-			Request.Headers.Add("User-Agent", "HttpClient");
+			Request.Headers.Add("User-Agent", "System.Net.Http.HttpClient");
 
 			HttpClient Client = new HttpClient();
 

@@ -217,7 +217,7 @@ namespace GeoIP.Classes.IPv4
 
 		/* Тут Trim включает двойные кавычки
 		 * Поэтому нужно вызывать
-		 * Функции Information.SetXXXXXAsync кавычки не тримят
+		 * Функции IPv4.Information.SetXXXXXAsync кавычки не тримят
 		*/
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n', '\"' };
 

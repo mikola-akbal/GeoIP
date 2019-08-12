@@ -142,13 +142,13 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
-			string City = null;
+			string CountryCode = null;
+			string CountryName = null;
 			string RegionName = null;
+			string City = null;
 			string PostalCode = null;
 			float? Latitude = null;
 			float? Longitude = null;
-			string CountryCode = null;
-			string CountryName = null;
 
 			foreach (HtmlNode Li in Lis)
 			{
@@ -161,7 +161,7 @@ namespace GeoIP.Classes.IPv4
 				string Span1Text = Span1.InnerText;
 				Span1Text = Span1Text.Trim(TrimCharacters);
 
-				if (Span1Text == "City")
+				if (Span1Text == "Country")
 				{
 					HtmlNode Span2 = Li.SelectSingleNode("./span[2]");
 					if (Span2 == null)
@@ -169,7 +169,43 @@ namespace GeoIP.Classes.IPv4
 						continue;
 					}
 
-					City = Span2.InnerText;
+					HtmlNode A = Span2.SelectSingleNode("./a");
+					if (A == null)
+					{
+						continue;
+					}
+
+					IEnumerable<string> Classes = A.GetClasses();
+					foreach (string Class in Classes)
+					{
+						if (Class == "flag")
+						{
+							continue;
+						}
+
+						// flag-ua
+						if (Class.Length != 7)
+						{
+							continue;
+						}
+
+						string Prefix = Class.Substring(0, 5);
+						if (Prefix != "flag-")
+						{
+							continue;
+						}
+
+						string Postfix = Class.Substring(5, 2);
+						Postfix = Postfix.ToUpper();
+
+						if (Country.IsCountryCodeCorrect(Postfix))
+						{
+							CountryCode = Postfix;
+							break;
+						}
+					}
+
+					CountryName = A.InnerText;
 				}
 				else if (Span1Text == "Region")
 				{
@@ -180,6 +216,16 @@ namespace GeoIP.Classes.IPv4
 					}
 
 					RegionName = Span2.InnerText;
+				}
+				else if (Span1Text == "City")
+				{
+					HtmlNode Span2 = Li.SelectSingleNode("./span[2]");
+					if (Span2 == null)
+					{
+						continue;
+					}
+
+					City = Span2.InnerText;
 				}
 				else if (Span1Text == "Postal Code")
 				{
@@ -248,52 +294,6 @@ namespace GeoIP.Classes.IPv4
 
 					Latitude = PreparedLatitude;
 					Longitude = PreparedLongitude;
-				}
-				else if (Span1Text == "Country")
-				{
-					HtmlNode Span2 = Li.SelectSingleNode("./span[2]");
-					if (Span2 == null)
-					{
-						continue;
-					}
-
-					HtmlNode A = Span2.SelectSingleNode("./a");
-					if (A == null)
-					{
-						continue;
-					}
-
-					IEnumerable<string> Classes = A.GetClasses();
-					foreach (string Class in Classes)
-					{
-						if (Class == "flag")
-						{
-							continue;
-						}
-
-						// flag-ua
-						if (Class.Length != 7)
-						{
-							continue;
-						}
-
-						string Prefix = Class.Substring(0, 5);
-						if (Prefix != "flag-")
-						{
-							continue;
-						}
-
-						string Postfix = Class.Substring(5, 2);
-						Postfix = Postfix.ToUpper();
-
-						if (Country.IsCountryCodeCorrect(Postfix))
-						{
-							CountryCode = Postfix;
-							break;
-						}
-					}
-
-					CountryName = A.InnerText;
 				}
 			}
 
