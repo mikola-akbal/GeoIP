@@ -559,16 +559,22 @@
 
 	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByPostalCodeId in Model.PostalCodeIdList)
 	{
+		string PostalCode = null;
+		if (GrouppingByPostalCodeId.Key != null)
+		{
+			PostalCode = await GeoIP.Models.Compression.PostalCode.GetValue((Int16)GrouppingByPostalCodeId.Key);
+		}
+
 		<tr>
 			<td class="center">
 				<h5>
-					@if (GrouppingByPostalCodeId.Key == null)
+					@if (PostalCode == null)
 					{
 						<span class="NULL">NULL</span>
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.PostalCode.GetValue((Int16)GrouppingByPostalCodeId.Key)
+						@: @PostalCode
 					}
 				</h5>
 			</td>
@@ -590,7 +596,7 @@
 			</td>
 			<td>
 				<h5>
-					@*@await GeoIP.Models.Post.PostalCode.GetLocationAsync(GrouppingByPostalCode.Key)*@
+					@await GeoIP.Models.UkrainianPost.UkrainianPostalCode.GetLocationAsync(PostalCode)
 				</h5>
 			</td>
 		</tr>

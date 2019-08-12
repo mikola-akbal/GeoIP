@@ -16,6 +16,8 @@
     <Compile Remove="Migrations\20190810190921_Caches.Designer.cs" />
     <Compile Remove="Migrations\20190810221409_1.cs" />
     <Compile Remove="Migrations\20190810221409_1.Designer.cs" />
+    <Compile Remove="Migrations\20190812220145_UkrainianPostalCode_UkrainianPostalDistrict.cs" />
+    <Compile Remove="Migrations\20190812220145_UkrainianPostalCode_UkrainianPostalDistrict.Designer.cs" />
   </ItemGroup>
 
 

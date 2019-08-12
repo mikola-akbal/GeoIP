@@ -1,5 +1,6 @@
 ﻿using GeoIP.Models.Compression;
 using GeoIP.Models.Query;
+using GeoIP.Models.UkrainianPost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -69,6 +70,13 @@ namespace GeoIP.Models
 
 
 
+		public DbSet<UkrainianPostalCode> UkrainianPostalCodes { get; set; }
+		public DbSet<UkrainianPostalDistrict> UkrainianPostalDistricts { get; set; }
+
+
+
+
+
 		public DbQuery<CountBig> CountBig { get; set; }
 		public DbQuery<Int32Value> Int32Value { get; set; }
 
@@ -116,6 +124,16 @@ namespace GeoIP.Models
 
 			modelBuilder.ApplyConfiguration(new ASConfiguration());
 			modelBuilder.Entity<AS>().HasAlternateKey(table => table.Number);
+
+			modelBuilder.ApplyConfiguration(new UkrainianPostalCodeConfiguration());
+			modelBuilder.Entity<UkrainianPostalCode>().HasAlternateKey(table => table.Code);
+			modelBuilder.Entity<UkrainianPostalCode>().HasIndex(table => table.Code);
+
+			modelBuilder.ApplyConfiguration(new UkrainianPostalDistrictConfiguration());
+			modelBuilder.Entity<UkrainianPostalDistrict>().HasAlternateKey(table => table.CodeBegin);
+			modelBuilder.Entity<UkrainianPostalDistrict>().HasAlternateKey(table => table.CodeEnd);
+			modelBuilder.Entity<UkrainianPostalDistrict>().HasIndex(table => table.CodeBegin);
+			modelBuilder.Entity<UkrainianPostalDistrict>().HasIndex(table => table.CodeEnd);
 		}
 	}
 }

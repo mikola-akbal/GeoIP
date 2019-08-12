@@ -325,6 +325,62 @@ namespace GeoIP.Migrations
                     b.ToTable("Messages");
                 });
 
+            modelBuilder.Entity("GeoIP.Models.UkrainianPost.UkrainianPostalCode", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("City")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(5);
+
+                    b.Property<string>("District")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<string>("Region")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Code");
+
+                    b.HasIndex("Code");
+
+                    b.ToTable("UkrainianPostalCodes");
+                });
+
+            modelBuilder.Entity("GeoIP.Models.UkrainianPost.UkrainianPostalDistrict", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int>("CodeBegin")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("CodeEnd")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("CodeBegin");
+
+                    b.HasAlternateKey("CodeEnd");
+
+                    b.HasIndex("CodeBegin");
+
+                    b.HasIndex("CodeEnd");
+
+                    b.ToTable("UkrainianPostalDistricts");
+                });
+
             modelBuilder.Entity("GeoIP.Models.IPv4.Information", b =>
                 {
                     b.HasOne("GeoIP.Models.Compression.City", "City")
