@@ -17,7 +17,7 @@
 					Latitude:
 				</td>
 				<td>
-					@Model.Latitude
+					@Model.Latitude.ToString(CultureInfo.InvariantCulture)
 				</td>
 			</tr>
 			<tr>
@@ -25,7 +25,7 @@
 					Longitude:
 				</td>
 				<td>
-					@Model.Longitude
+					@Model.Longitude.ToString(CultureInfo.InvariantCulture)
 				</td>
 			</tr>
 		</table>

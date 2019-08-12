@@ -395,16 +395,22 @@
 
 	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByRegionCodeId in Model.RegionCodeIdList)
 	{
+		string RegionCode = null;
+		if (GrouppingByRegionCodeId.Key != null)
+		{
+			RegionCode = await GeoIP.Models.Compression.RegionCode.GetValue((Int16)GrouppingByRegionCodeId.Key);
+		}
+
 		<tr>
 			<td class="center">
 				<h5>
-					@if (GrouppingByRegionCodeId.Key == null)
+					@if (RegionCode == null)
 					{
 						<span class="NULL">NULL</span>
 					}
 					else
 					{
-						@: @await GeoIP.Models.Compression.RegionCode.GetValue((Int16)GrouppingByRegionCodeId.Key)
+						@: @RegionCode
 					}
 				</h5>
 			</td>
@@ -426,7 +432,7 @@
 			</td>
 			<td class="center">
 				<h5>
-					@Region.Name("UA-" + GrouppingByRegionCodeId.Key)
+					@Region.Name("UA-" + RegionCode)
 				</h5>
 			</td>
 		</tr>
@@ -720,6 +726,9 @@
 		<th>
 			Count
 		</th>
+		<th>
+			Percentage
+		</th>
 	</tr>
 
 	@foreach (GeoIP.Models.Groupping.String GrouppingByDomain in Model.DomainList)
@@ -740,6 +749,17 @@
 			<td class="center">
 				<h5>
 					@GrouppingByDomain.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByDomain.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
 				</h5>
 			</td>
 		</tr>

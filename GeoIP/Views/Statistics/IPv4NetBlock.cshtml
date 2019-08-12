@@ -1,0 +1,110 @@
+﻿@model StatisticsController.IPv4NetBlockViewModel
+@{
+	ViewData["Title"] = $"IPv4 NetBlock Statistics - {Model.NetBlock.Representation()}";
+}
+
+<h1>IPv4 NetBlock Statistics - @Model.NetBlock.Representation()</h1>
+<hr />
+
+<table class="border">
+	<tr>
+		<td>
+			ASN:
+		</td>
+		<td>
+			@Model.NetBlock.ASN
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Net Block:
+		</td>
+		<td>
+			@Model.NetBlock.Representation()
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Description:
+		</td>
+		<td>
+			@if (Model.NetBlock.Description != null)
+			{
+				@: @Model.NetBlock.Description
+			}
+			else
+			{
+				@: <span class="NULL">NULL</span>
+			}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Nominal Country Code:
+		</td>
+		<td>
+			@if (Model.NetBlock.NominalCountryCode != null)
+			{
+				@: @Model.NetBlock.NominalCountryCode
+			}
+			else
+			{
+				@: <span class="NULL">NULL</span>
+			}
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Nominal Country Name:
+		</td>
+		<td>
+			@if (Model.NetBlock.NominalCountryCode != null)
+			{
+				@: @Country.Name(Model.NetBlock.NominalCountryCode)
+			}
+			else
+			{
+				@: <span class="NULL">NULL</span>
+			}
+		</td>
+	</tr>
+</table>
+<hr />
+
+<table class="border">
+	@{
+		UInt64 Capacity = Model.NetBlock.Capacity();
+		UInt64 RetrievedCount = await Model.NetBlock.RetrievedCountAsync();
+
+		double Percentage = (double)RetrievedCount / (double)Capacity;
+		Percentage = Math.Round(Percentage, 3);
+		Percentage *= 100;
+	}
+	<tr>
+		<td>
+			Ёмкость нетблока:
+		</td>
+		<td style="text-align:right;">
+			@Capacity
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Количество адресов, по которым есть сведения:
+		</td>
+		<td style="text-align:right;">
+			@RetrievedCount
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Доля адресов, по которым есть сведения:
+		</td>
+		<td style="text-align:right;">
+			@Percentage %
+		</td>
+	</tr>
+</table>
+<hr />
+
+<partial name="IPv4GrouppingPartial" for="@Model.Groupping" />
