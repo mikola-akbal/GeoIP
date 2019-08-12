@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using GeoIP.Classes;
 using GeoIP.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 
 namespace GeoIP.Controllers
 {
@@ -38,6 +39,42 @@ namespace GeoIP.Controllers
 			IPv4NetBlockViewModel.Groupping = await Classes.IPv4.Statistics.Groupping(IPv4NetBlockViewModel.NetBlock);
 
 			return View(IPv4NetBlockViewModel);
+		}
+
+		public class IPv4ASViewModel
+		{
+			public UInt32 ASN { get; set; }
+			public UInt64 NetBlockCount { get; set; }
+			public Classes.IPv4.Statistics.GrouppingModel Groupping { get; set; }
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> IPv4AS(UInt32 ASN)
+		{
+			IPv4ASViewModel IPv4ASViewModel = new IPv4ASViewModel();
+			IPv4ASViewModel.ASN = ASN;
+
+			// Transact-SQL
+			string Query = $"SELECT * FROM IPv4NetBlocks WHERE ASN = {(Int32)ASN}";
+
+			IEnumerable<Models.IPv4.NetBlock> NetBlocks;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				NetBlocks = await dbContext.IPv4NetBlocks.FromSql(Query).ToListAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			IPv4ASViewModel.NetBlockCount = (UInt64)NetBlocks.Count();
+
+			if (IPv4ASViewModel.NetBlockCount == 0)
+			{
+				return Error($"Нет нетблоков с ASN {ASN}");
+			}
+
+			IPv4ASViewModel.Groupping = await Classes.IPv4.Statistics.Groupping(NetBlocks);
+
+			return View(IPv4ASViewModel);
 		}
 	}
 }

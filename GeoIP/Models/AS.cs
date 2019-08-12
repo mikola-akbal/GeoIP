@@ -56,9 +56,21 @@ namespace GeoIP.Models
 
 
 
+		/* Для уменьшения числа запросов к БД
+		 * Общее количество AS в таблице постоянно - изменяецца крайне редко
+		 * Запрашиваем это количество один раз и сохраняем в статической переменной
+		 * Если число изменилось - нужно просто перезапустить приложение
+		*/
+		private static UInt64? RecordsCount = null;
+
 		// Общее количество записей в таблице
 		public static async Task<UInt64> GetRecordsCountAsync()
 		{
+			if (RecordsCount != null)
+			{
+				return (UInt64)RecordsCount;
+			}
+
 			// Transact-SQL
 			string Query = "SELECT COUNT_BIG(*) AS Count FROM ASs";
 
@@ -67,6 +79,8 @@ namespace GeoIP.Models
 			{
 				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
 			}
+
+			RecordsCount = (UInt64)CountBig.Count;
 
 			return (UInt64)CountBig.Count;
 		}

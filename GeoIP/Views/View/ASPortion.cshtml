@@ -43,7 +43,7 @@
 					Retrieve Time
 				</th>
 				<th>
-					Statistics
+					IPv4 Statistics
 				</th>
 				<th>
 					IPv4 NetBlocks Count
@@ -132,9 +132,9 @@
 					</td>
 
 					<td class="center">
-						@*<a target="_blank" href="/IPInfo/IPv4/AS/Statistics?ASN=@AS.Number">
-							Statistics
-						</a>*@
+						<a target="_blank" asp-controller="Statistics" asp-action="IPv4AS" asp-route-ASN="@AS.Number">
+							IPv4Statistics
+						</a>
 					</td>
 
 					<td class="center">

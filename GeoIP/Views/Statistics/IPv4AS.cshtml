@@ -1,0 +1,21 @@
+﻿@model StatisticsController.IPv4ASViewModel
+@{
+	ViewData["Title"] = $"IPv4 AS Statistics - {Model.ASN}";
+}
+
+<h1>IPv4 AS Statistics - @Model.ASN</h1>
+<hr />
+
+<table class="border">
+	<tr>
+		<td>
+			Количество нетблоков, принадлежащих этой ASN
+		</td>
+		<td>
+			@Model.NetBlockCount
+		</td>
+	</tr>
+</table>
+<hr />
+
+<partial name="IPv4GrouppingPartial" for="@Model.Groupping" />
