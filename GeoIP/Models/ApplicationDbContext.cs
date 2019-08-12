@@ -76,6 +76,15 @@ namespace GeoIP.Models
 
 
 
+		public DbQuery<Groupping.Source> GrouppingSource { get; set; }
+		public DbQuery<Groupping.String> GrouppingString { get; set; }
+		public DbQuery<Groupping.Int32> GrouppingInt32 { get; set; }
+		public DbQuery<Groupping.Int16> GrouppingInt16 { get; set; }
+		public DbQuery<Groupping.LatitudeLongitude> GrouppingLatitudeLongitude { get; set; }
+
+
+
+
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{

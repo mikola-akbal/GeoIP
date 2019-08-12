@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace GeoIP.Models.Compression
 {
@@ -15,6 +17,32 @@ namespace GeoIP.Models.Compression
 		public Int16 Id { get; set; }
 
 		public string Code { get; set; }
+
+
+
+
+
+
+
+		public static async Task<string> GetCode(Int16 Id)
+		{
+			ContinentCode ContinentCode;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				ContinentCode = await
+					(from continentcode in dbContext.ContinentCodes
+					 where continentcode.Id == Id
+					 select continentcode)
+					.FirstOrDefaultAsync();
+			}
+
+			if (ContinentCode != null)
+			{
+				return ContinentCode.Code;
+			}
+
+			return null;
+		}
 	}
 
 	public class ContinentCodeConfiguration : IEntityTypeConfiguration<ContinentCode>

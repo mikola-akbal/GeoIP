@@ -16,6 +16,31 @@ namespace GeoIP.Models.Compression
 		public Int16 Id { get; set; }
 
 		public string Name { get; set; }
+
+
+
+
+
+
+		public static async Task<string> GetName(Int16 Id)
+		{
+			City City;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				City = await
+					(from city in dbContext.Cities
+					 where city.Id == Id
+					 select city)
+					.FirstOrDefaultAsync();
+			}
+
+			if (City != null)
+			{
+				return City.Name;
+			}
+
+			return null;
+		}
 	}
 
 	public class CityConfiguration : IEntityTypeConfiguration<City>

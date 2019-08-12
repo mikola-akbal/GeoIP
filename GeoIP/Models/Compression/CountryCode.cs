@@ -17,6 +17,32 @@ namespace GeoIP.Models.Compression
 		public Int16 Id { get; set; }
 
 		public string Code { get; set; }
+
+
+
+
+
+
+
+		public static async Task<string> GetCode(Int16 Id)
+		{
+			CountryCode CountryCode;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				CountryCode = await
+					(from countrycode in dbContext.CountryCodes
+					 where countrycode.Id == Id
+					 select countrycode)
+					.FirstOrDefaultAsync();
+			}
+
+			if (CountryCode != null)
+			{
+				return CountryCode.Code;
+			}
+
+			return null;
+		}
 	}
 
 	public class CountryCodeConfiguration : IEntityTypeConfiguration<CountryCode>

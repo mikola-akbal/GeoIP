@@ -1,0 +1,748 @@
+﻿@using GeoIP.Classes.IPv4
+@model Statistics.GrouppingModel
+
+<table class="border">
+	<tr>
+		<td>
+			Количество строк, по которым сделана группировка
+		</td>
+		<td>
+			@Model.RecordsCount
+		</td>
+	</tr>
+</table>
+<hr />
+
+@if (Model.RecordsCount == 0)
+{
+	return;
+}
+
+<h3>Source</h3>
+<table class="border">
+	<tr>
+		<th>
+			Source
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Source GrouppingBySource in Model.SourceList)
+	{
+		<tr class="@GrouppingBySource.Key">
+			<td class="center">
+				<h5>
+					@GrouppingBySource.Key
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingBySource.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingBySource.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>ASN</h3>
+<table class="border">
+	<tr>
+		<th>
+			ASN
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int32 GrouppingByASN in Model.ASNList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByASN.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @((UInt32)GrouppingByASN.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByASN.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByASN.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>ISP</h3>
+<table class="border">
+	<tr>
+		<th>
+			ISP
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByISPId in Model.ISPIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByISPId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.ISP.GetName((Int16)GrouppingByISPId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByISPId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByISPId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>ContinentCode</h3>
+<table class="border">
+	<tr>
+		<th>
+			ContinentCode
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByContinentCodeId in Model.ContinentCodeIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByContinentCodeId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.ContinentCode.GetCode((Int16)GrouppingByContinentCodeId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByContinentCodeId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByContinentCodeId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>ContinentName</h3>
+<table class="border">
+	<tr>
+		<th>
+			ContinentName
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByContinentNameId in Model.ContinentNameIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByContinentNameId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.ContinentName.GetName((Int16)GrouppingByContinentNameId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByContinentNameId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByContinentNameId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>CountryCode</h3>
+<table class="border">
+	<tr>
+		<th>
+			CountryCode
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByCountryCodeId in Model.CountryCodeIdList)
+	{
+		string CountryCode = null;
+		if (GrouppingByCountryCodeId.Key != null)
+		{
+			CountryCode = await GeoIP.Models.Compression.CountryCode.GetCode((Int16)GrouppingByCountryCodeId.Key);
+		}
+
+		string RowStyle = "";
+		if (CountryCode != null)
+		{
+			if (CountryCode != "UA")
+			{
+				RowStyle = "background-color:#FF9795;";
+			}
+		}
+
+		<tr style="@RowStyle">
+			<td class="center">
+				<h5>
+					@if (CountryCode != null)
+					{
+						@: @CountryCode
+					}
+					else
+					{
+						<span class="NULL">NULL</span>
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByCountryCodeId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByCountryCodeId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>CountryName</h3>
+<table class="border">
+	<tr>
+		<th>
+			CountryName
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByCountryNameId in Model.CountryNameIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByCountryNameId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.CountryName.GetName((Int16)GrouppingByCountryNameId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByCountryNameId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByCountryNameId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>RegionCode</h3>
+<table class="border">
+	<tr>
+		<th>
+			RegionCode
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+		<th>
+			Имя региона (если это Украина)
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByRegionCodeId in Model.RegionCodeIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByRegionCodeId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.RegionCode.GetCode((Int16)GrouppingByRegionCodeId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByRegionCodeId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByRegionCodeId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+			<td class="center">
+				<h5>
+					@Region.Name("UA-" + GrouppingByRegionCodeId.Key)
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>RegionName</h3>
+<table class="border">
+	<tr>
+		<th>
+			RegionName
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByRegionNameId in Model.RegionNameIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByRegionNameId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.RegionName.GetName((Int16)GrouppingByRegionNameId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByRegionNameId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByRegionNameId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>City</h3>
+<table class="border">
+	<tr>
+		<th>
+			City
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByCityId in Model.CityIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByCityId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.City.GetName((Int16)GrouppingByCityId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByCityId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByCityId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>PostalCode</h3>
+<table class="border">
+	<tr>
+		<th>
+			PostalCode
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+		<th>
+			Расположение (если это Украина)
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByPostalCodeId in Model.PostalCodeIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByPostalCodeId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.PostalCode.GetCode((Int16)GrouppingByPostalCodeId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByPostalCodeId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByPostalCodeId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+			<td>
+				<h5>
+					@*@await GeoIP.Models.Post.PostalCode.GetLocationAsync(GrouppingByPostalCode.Key)*@
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>TimeZone</h3>
+<table class="border">
+	<tr>
+		<th>
+			TimeZone
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.Int16 GrouppingByTimeZoneId in Model.TimeZoneIdList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByTimeZoneId.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @await GeoIP.Models.Compression.TimeZone.GetName((Int16)GrouppingByTimeZoneId.Key)
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByTimeZoneId.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByTimeZoneId.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>Latitude, Longitude</h3>
+<table class="border">
+	<tr>
+		<th>
+			Latitude, Longitude
+		</th>
+		<th>
+			Count
+		</th>
+		<th>
+			Percentage
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.LatitudeLongitude GrouppingByLatitudeLongitude in Model.LatitudeLongitudeList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByLatitudeLongitude.Latitude != null && GrouppingByLatitudeLongitude.Longitude != null)
+					{
+						<a target="_blank" asp-controller="Map" asp-action="Coordinates" asp-route-Latitude="@(((float)GrouppingByLatitudeLongitude.Latitude).ToString(CultureInfo.InvariantCulture))" asp-route-Longitude="@(((float)GrouppingByLatitudeLongitude.Longitude).ToString(CultureInfo.InvariantCulture))">
+							@(((float)GrouppingByLatitudeLongitude.Latitude).ToString(CultureInfo.InvariantCulture)), @(((float)GrouppingByLatitudeLongitude.Longitude).ToString(CultureInfo.InvariantCulture))
+						</a>
+					}
+					else
+					{
+						if (GrouppingByLatitudeLongitude.Latitude == null)
+						{
+							<span class="NULL">NULL</span>
+						}
+						else
+						{
+							@: @(((float)GrouppingByLatitudeLongitude.Latitude).ToString(CultureInfo.InvariantCulture))
+						}
+
+						@:,
+
+						if (GrouppingByLatitudeLongitude.Longitude == null)
+						{
+							<span class="NULL">NULL</span>
+						}
+						else
+						{
+							@: @(((float)GrouppingByLatitudeLongitude.Longitude).ToString(CultureInfo.InvariantCulture))
+						}
+					}
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@GrouppingByLatitudeLongitude.Count
+				</h5>
+			</td>
+			<td style="text-align:right;">
+				<h5>
+					@{
+						double Percentage = (double)GrouppingByLatitudeLongitude.Count / (double)Model.RecordsCount;
+						Percentage = Math.Round(Percentage, 3);
+						Percentage *= 100;
+					}
+					@Percentage.ToString() %
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />
+
+<h3>Domain</h3>
+<table class="border">
+	<tr>
+		<th>
+			Domain
+		</th>
+		<th>
+			Count
+		</th>
+	</tr>
+
+	@foreach (GeoIP.Models.Groupping.String GrouppingByDomain in Model.DomainList)
+	{
+		<tr>
+			<td class="center">
+				<h5>
+					@if (GrouppingByDomain.Key == null)
+					{
+						<span class="NULL">NULL</span>
+					}
+					else
+					{
+						@: @GrouppingByDomain.Key
+					}
+				</h5>
+			</td>
+			<td class="center">
+				<h5>
+					@GrouppingByDomain.Count
+				</h5>
+			</td>
+		</tr>
+	}
+</table>
+<hr />

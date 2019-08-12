@@ -16,6 +16,32 @@ namespace GeoIP.Models.Compression
 		public Int16 Id { get; set; }
 
 		public string Code { get; set; }
+
+
+
+
+
+
+
+		public static async Task<string> GetCode(Int16 Id)
+		{
+			PostalCode PostalCode;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				PostalCode = await
+					(from postalcode in dbContext.PostalCodes
+					 where postalcode.Id == Id
+					 select postalcode)
+					.FirstOrDefaultAsync();
+			}
+
+			if (PostalCode != null)
+			{
+				return PostalCode.Code;
+			}
+
+			return null;
+		}
 	}
 
 	public class PostalCodeConfiguration : IEntityTypeConfiguration<PostalCode>
