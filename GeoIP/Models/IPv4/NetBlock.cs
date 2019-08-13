@@ -285,29 +285,33 @@ namespace GeoIP.Models.IPv4
 			return null;
 		}
 
-		/* Для уменьшения числа запросов к БД
-		 * Общее количество нетблоков в таблице постоянно - изменяецца крайне редко
-		 * Запрашиваем это количество один раз и сохраняем в статической переменной
-		 * Если число изменилось - нужно просто перезапустить приложение
-		*/
-		private static UInt64? RecordsCount = null;
-
 		/* Если ASN указан, возвращает количество нетблоков, принадлежащих этому ASN
 		 * Если ASN НЕ указан, возвращает общее количество нетблоков в таблице
 		*/
 		public static async Task<UInt64> GetCountAsync(UInt32? ASN = null)
 		{
-			if (ASN == null && RecordsCount != null)
-			{
-				return (UInt64)RecordsCount;
-			}
-
 			// Transact-SQL
-			string Query = "SELECT COUNT_BIG(*) AS Count FROM IPv4NetBlocks";
+			string Query;
 
 			if (ASN != null)
 			{
-				Query += $" WHERE ASN = {(UInt32)ASN}";
+				Query = $"SELECT COUNT_BIG(*) AS Count FROM IPv4NetBlocks WHERE ASN = {(UInt32)ASN}";
+			}
+			else
+			{
+				/* Transact-SQL, Querying Dynamic Management Views
+				 * 
+				 * Indexes.index_id = 1    -   Clustered index
+				 * Objects.is_ms_shipped = 0    -    Object is NOT created by an internal SQL Server component
+				*/
+				Query =
+@"
+SELECT PartitionStats.row_count AS Count
+FROM sys.indexes AS Indexes
+INNER JOIN sys.objects AS Objects ON Indexes.object_id = Objects.object_id
+INNER JOIN sys.dm_db_partition_stats AS PartitionStats ON Indexes.object_id = PartitionStats.object_id AND Indexes.index_id = PartitionStats.index_id
+WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv4NetBlocks'
+";
 			}
 
 			CountBig CountBig;
@@ -316,11 +320,6 @@ namespace GeoIP.Models.IPv4
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
 				CountBig = await dbContext.CountBig.FromSql(Query).FirstOrDefaultAsync();
 #pragma warning restore EF1000 // Possible SQL injection vulnerability.
-			}
-
-			if (ASN == null)
-			{
-				RecordsCount = (UInt64)CountBig.Count;
 			}
 
 			return (UInt64)CountBig.Count;

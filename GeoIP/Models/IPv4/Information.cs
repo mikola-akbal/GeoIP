@@ -561,8 +561,19 @@ namespace GeoIP.Models.IPv4
 		// Общее количество записей в таблице
 		public static async Task<UInt64> GetRecordsCountAsync()
 		{
-			// Transact-SQL
-			string Query = "SELECT COUNT_BIG(*) AS Count FROM IPv4Informations";
+			/* Transact-SQL, Querying Dynamic Management Views
+			 * 
+			 * Indexes.index_id = 1    -   Clustered index
+			 * Objects.is_ms_shipped = 0    -    Object is NOT created by an internal SQL Server component
+			*/
+			string Query =
+@"
+SELECT PartitionStats.row_count AS Count
+FROM sys.indexes AS Indexes
+INNER JOIN sys.objects AS Objects ON Indexes.object_id = Objects.object_id
+INNER JOIN sys.dm_db_partition_stats AS PartitionStats ON Indexes.object_id = PartitionStats.object_id AND Indexes.index_id = PartitionStats.index_id
+WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv4Informations'
+";
 
 			CountBig CountBig;
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())

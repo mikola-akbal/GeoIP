@@ -99,9 +99,9 @@ namespace GeoIP.Classes.IPv4
 			{
 				public class geo_
 				{
-					public string host { get; set; }
+					//public string host { get; set; }
 					public string ip { get; set; }
-					public string rdns { get; set; }
+					//public string rdns { get; set; }
 					public string asn { get; set; }
 					public string isp { get; set; }
 					public string country_name { get; set; }
@@ -114,9 +114,9 @@ namespace GeoIP.Classes.IPv4
 					public string continent_code { get; set; }
 					public float? latitude { get; set; }
 					public float? longitude { get; set; }
-					public string metro_code { get; set; }
+					//public string metro_code { get; set; }
 					public string timezone { get; set; }
-					public string datetime { get; set; }
+					//public string datetime { get; set; }
 				}
 
 				public geo_ geo { get; set; }
