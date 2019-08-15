@@ -42,7 +42,7 @@ namespace GeoIP
 					});
 			});
 
-			services.AddHostedService<AliveService>();
+			services.AddHostedService<BackgroundServices>();
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
 		}

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace GeoIP.Services
 {
-	internal class AliveService : IHostedService, IDisposable
+	internal class BackgroundServices : IHostedService, IDisposable
 	{
 		private Timer Timer;
 
@@ -22,48 +22,18 @@ namespace GeoIP.Services
 
 
 
+
+
+
+
+
+
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+			Classes.IPv4.IPInfoWebCycle.Initialize();
+
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(20));
 			return Task.CompletedTask;
-		}
-
-
-
-
-
-
-
-
-
-		private static Mutex IPInfoWebCycleMutex = new Mutex();
-
-		private static void IPInfoWebCycle()
-		{
-			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
-
-			if (!IPInfoWebCycleMutex.WaitOne(0))
-			{
-				return;
-			}
-
-			try
-			{
-				Task Task = Classes.IPv4.IPInfo.RetrieveWebCycle();
-				Task.Wait();
-			}
-			catch (Exception Exception)
-			{
-				Message.Write("AliveService.IPInfoWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
-				if (Exception.InnerException != null)
-				{
-					Message.Write("AliveService.IPInfoWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
-				}
-			}
-			finally
-			{
-				IPInfoWebCycleMutex.ReleaseMutex();
-			}
 		}
 
 
@@ -92,10 +62,10 @@ namespace GeoIP.Services
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("AliveService.KeyCDNAPICycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				Message.Write("BackgroundServices.KeyCDNAPICycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
 				if (Exception.InnerException != null)
 				{
-					Message.Write("AliveService.KeyCDNAPICycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+					Message.Write("BackgroundServices.KeyCDNAPICycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
 				}
 			}
 			finally
@@ -128,10 +98,10 @@ namespace GeoIP.Services
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("AliveService.KeyCDNWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				Message.Write("BackgroundServices.KeyCDNWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
 				if (Exception.InnerException != null)
 				{
-					Message.Write("AliveService.KeyCDNWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+					Message.Write("BackgroundServices.KeyCDNWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
 				}
 			}
 			finally
@@ -152,8 +122,7 @@ namespace GeoIP.Services
 		{
 			if (IPInfoWebCycleEnabled)
 			{
-				Thread IPInfoWebCycleThread = new Thread(IPInfoWebCycle);
-				IPInfoWebCycleThread.Start();
+				Classes.IPv4.IPInfoWebCycle.Alive();
 			}
 
 			if (KeyCDNAPICycleEnabled)

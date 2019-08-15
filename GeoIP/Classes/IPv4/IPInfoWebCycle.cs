@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using GeoIP.Models;
@@ -12,21 +13,117 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GeoIP.Classes.IPv4
 {
-	public static class IPInfo
+	public static class IPInfoWebCycle
 	{
-		public static async Task RetrieveWebCycle()
+		// Число получающих потоков и их мьютексы
+		private const UInt64 RetrieveCount = 12;
+		private static Mutex[] RetrieveMutexes = null;
+
+		// Число парсящих потоков и их мьютексы
+		private const UInt64 ParseCount = 20;
+		private static Mutex[] ParseMutexes = null;
+
+		public static void Alive()
+		{
+			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
+			{
+				Thread retrieveThread = new Thread(RetrieveThread);
+				retrieveThread.Start(Index);
+			}
+
+			for (UInt64 Index = 0; Index < ParseCount; Index++)
+			{
+				Thread parseThread = new Thread(ParseThread);
+				parseThread.Start(Index);
+			}
+		}
+
+		public static void Initialize()
+		{
+			RetrieveMutexes = new Mutex[RetrieveCount];
+			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
+			{
+				RetrieveMutexes[Index] = new Mutex();
+			}
+
+			ParseMutexes = new Mutex[ParseCount];
+			for (UInt64 Index = 0; Index < ParseCount; Index++)
+			{
+				ParseMutexes[Index] = new Mutex();
+			}
+		}
+
+		private static void RetrieveThread(object Parameter)
+		{
+			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+
+			UInt64 Index = (UInt64)Parameter;
+
+			if (!RetrieveMutexes[Index].WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = RetrieveCycle();
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.Write("IPInfoWebCycle.RetrieveThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				if (Exception.InnerException != null)
+				{
+					Message.Write("IPInfoWebCycle.RetrieveThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+				}
+			}
+			finally
+			{
+				RetrieveMutexes[Index].ReleaseMutex();
+			}
+		}
+
+		private static void ParseThread(object Parameter)
+		{
+			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+
+			UInt64 Index = (UInt64)Parameter;
+
+			if (!ParseMutexes[Index].WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = ParseCycle(Index);
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.Write("IPInfoWebCycle.ParseThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				if (Exception.InnerException != null)
+				{
+					Message.Write("IPInfoWebCycle.ParseThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+				}
+			}
+			finally
+			{
+				ParseMutexes[Index].ReleaseMutex();
+			}
+		}
+
+		private static async Task RetrieveCycle()
 		{
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("IPInfo.RetrieveWebCycle", $"Начало получения: {TimeBegin}");
-
-			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+			await Message.WriteAsync("IPInfo.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
 
 			while (true)
 			{
 				NetBlock NetBlock = await NetBlock.GetRandomAsync();
 				if (NetBlock == null)
 				{
-					await Message.WriteAsync("IPInfo.RetrieveWebCycle", "NetBlock == null");
+					await Message.WriteAsync("IPInfo.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
 					continue;
 				}
 
@@ -36,7 +133,7 @@ namespace GeoIP.Classes.IPv4
 				 * адресов для каждого случайного нетблока.
 				*/
 
-				for (UInt32 Index = 0; Index < 10; Index++)
+				for (UInt64 Index = 0; Index < 10; Index++)
 				{
 					/* Для более полного покрытия пространства адресов,
 					 * будем выбирать случайные адреса, по которым не получены сведения
@@ -50,14 +147,14 @@ namespace GeoIP.Classes.IPv4
 						break;
 					}
 
-					await RetrieveWebSingle((UInt32)Address);
+					await RetrieveSingle((UInt32)Address);
 				}
 			}
 		}
 
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
 
-		private static async Task RetrieveWebSingle(UInt32 Address)
+		private static async Task RetrieveSingle(UInt32 Address)
 		{
 			string RequestString = "https://ipinfo.io/" + IPv4.Address.ToString(Address);
 
@@ -92,24 +189,80 @@ namespace GeoIP.Classes.IPv4
 			HtmlDocument HtmlDocument = new HtmlDocument();
 			HtmlDocument.LoadHtml(Content);
 
+			HtmlNode SectionAddressDetailsSec = HtmlDocument.DocumentNode.SelectSingleNode("//section[@class='address-details-sec']");
+			if (SectionAddressDetailsSec == null)
+			{
+				await Message.WriteAsync("IPInfo.RetrieveSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. RequestString = {RequestString} - отсуцтвует 'section class='address-details-sec'.");
+				return;
+			}
+
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				var IPInfoWebResponse = new Models.IPv4.Response.IPInfoWebResponse();
+				IPInfoWebResponse.Address = Address;
+				IPInfoWebResponse.Response = SectionAddressDetailsSec.InnerHtml;
+				dbContext.Entry(IPInfoWebResponse).State = EntityState.Added;
+
+				await dbContext.SaveChangesAsync();
+			}
+		}
+
+		private static async Task ParseCycle(UInt64 Index)
+		{
+			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
+			await Message.WriteAsync("IPInfo.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
+
+			while (true)
+			{
+				Models.IPv4.Response.IPInfoWebResponse IPInfoWebResponse;
+				using (ApplicationDbContext dbContext = new ApplicationDbContext())
+				{
+					IPInfoWebResponse = await
+						(from ipv4ipinfowebresponse in dbContext.IPv4IPInfoWebResponses
+						 where ipv4ipinfowebresponse.Id % (Int64)ParseCount == (Int64)Index
+						 select ipv4ipinfowebresponse)
+						.FirstOrDefaultAsync();
+				}
+
+				if (IPInfoWebResponse == null)
+				{
+					Thread.Sleep(400);
+					continue;
+				}
+
+				await ParseSingle(IPInfoWebResponse);
+
+				using (ApplicationDbContext dbContext = new ApplicationDbContext())
+				{
+					dbContext.Entry(IPInfoWebResponse).State = EntityState.Deleted;
+					await dbContext.SaveChangesAsync();
+				}
+			}
+		}
+
+		private static async Task ParseSingle(Models.IPv4.Response.IPInfoWebResponse IPInfoWebResponse)
+		{
+			HtmlDocument HtmlDocument = new HtmlDocument();
+			HtmlDocument.LoadHtml(IPInfoWebResponse.Response);
+
 			HtmlNode DivLocation = HtmlDocument.DocumentNode.SelectSingleNode("//div[@class='address-block location-block']");
 			if (DivLocation == null)
 			{
-				await Message.WriteAsync("IPInfo.RetrieveWebSingle", $"RequestString = {RequestString} - отсуцтвует 'div class='address-block location-block'.");
+				await Message.WriteAsync("IPInfo.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - отсуцтвует 'div class='address-block location-block'.");
 				return;
 			}
 
 			HtmlNode Ul = DivLocation.SelectSingleNode("./ul");
 			if (Ul == null)
 			{
-				await Message.WriteAsync("IPInfo.RetrieveWebSingle", $"RequestString = {RequestString} - DivLocation - отсуцтвует Ul.");
+				await Message.WriteAsync("IPInfo.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - DivLocation - отсуцтвует Ul.");
 				return;
 			}
 
 			HtmlNodeCollection Lis = Ul.SelectNodes("./li");
 			if (Lis == null)
 			{
-				await Message.WriteAsync("IPInfo.RetrieveWebSingle", $"RequestString = {RequestString} - DivLocation - Ul - отсуцтвуют li.");
+				await Message.WriteAsync("IPInfo.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - DivLocation - Ul - отсуцтвуют li.");
 				return;
 			}
 
@@ -384,7 +537,7 @@ namespace GeoIP.Classes.IPv4
 			{
 				var IPv4Information = await
 					(from ipv4information in dbContext.IPv4Informations
-					 where ipv4information.Address == Address &&
+					 where ipv4information.Address == IPInfoWebResponse.Address &&
 						   ipv4information.Source == Source.IPInfo
 					 select ipv4information)
 					.FirstOrDefaultAsync();
@@ -392,7 +545,7 @@ namespace GeoIP.Classes.IPv4
 				if (IPv4Information == null)
 				{
 					IPv4Information = new Information();
-					IPv4Information.Address = Address;
+					IPv4Information.Address = IPInfoWebResponse.Address;
 					IPv4Information.Source = Source.IPInfo;
 					dbContext.Entry(IPv4Information).State = EntityState.Added;
 				}

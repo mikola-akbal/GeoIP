@@ -1,7 +1,6 @@
 ﻿using System;
 using GeoIP.Classes;
 using GeoIP.Models.Query;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations.Schema;
