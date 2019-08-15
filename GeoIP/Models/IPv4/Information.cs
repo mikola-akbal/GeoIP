@@ -179,8 +179,8 @@ namespace GeoIP.Models.IPv4
 
 			var ISPEntry = await
 				(from isp in dbContext.ISPs
-					where isp.Value == ISPValue
-					select isp)
+				 where isp.Value == ISPValue
+				 select isp)
 				.FirstOrDefaultAsync();
 
 			if (ISPEntry == null)
@@ -222,8 +222,8 @@ namespace GeoIP.Models.IPv4
 
 			var ContinentCodeEntry = await
 				(from continentcode in dbContext.ContinentCodes
-					where continentcode.Value == ContinentCodeValue
-					select continentcode)
+				 where continentcode.Value == ContinentCodeValue
+				 select continentcode)
 				.FirstOrDefaultAsync();
 
 			if (ContinentCodeEntry == null)
@@ -256,8 +256,8 @@ namespace GeoIP.Models.IPv4
 
 			var ContinentNameEntry = await
 				(from continentname in dbContext.ContinentNames
-					where continentname.Value == ContinentNameValue
-					select continentname)
+				 where continentname.Value == ContinentNameValue
+				 select continentname)
 				.FirstOrDefaultAsync();
 
 			if (ContinentNameEntry == null)
@@ -290,8 +290,8 @@ namespace GeoIP.Models.IPv4
 
 			var CountryCodeEntry = await
 				(from countrycode in dbContext.CountryCodes
-					where countrycode.Value == CountryCodeValue
-					select countrycode)
+				 where countrycode.Value == CountryCodeValue
+				 select countrycode)
 				.FirstOrDefaultAsync();
 
 			if (CountryCodeEntry == null)
@@ -324,8 +324,8 @@ namespace GeoIP.Models.IPv4
 
 			var CountryNameEntry = await
 				(from countryname in dbContext.CountryNames
-					where countryname.Value == CountryNameValue
-					select countryname)
+				 where countryname.Value == CountryNameValue
+				 select countryname)
 				.FirstOrDefaultAsync();
 
 			if (CountryNameEntry == null)
@@ -358,8 +358,8 @@ namespace GeoIP.Models.IPv4
 
 			var RegionCodeEntry = await
 				(from regioncode in dbContext.RegionCodes
-					where regioncode.Value == RegionCodeValue
-					select regioncode)
+				 where regioncode.Value == RegionCodeValue
+				 select regioncode)
 				.FirstOrDefaultAsync();
 
 			if (RegionCodeEntry == null)
@@ -392,8 +392,8 @@ namespace GeoIP.Models.IPv4
 
 			var RegionNameEntry = await
 				(from regionname in dbContext.RegionNames
-					where regionname.Value == RegionNameValue
-					select regionname)
+				 where regionname.Value == RegionNameValue
+				 select regionname)
 				.FirstOrDefaultAsync();
 
 			if (RegionNameEntry == null)
@@ -426,8 +426,8 @@ namespace GeoIP.Models.IPv4
 
 			var CityEntry = await
 				(from city in dbContext.Cities
-					where city.Value == CityValue
-					select city)
+				 where city.Value == CityValue
+				 select city)
 				.FirstOrDefaultAsync();
 
 			if (CityEntry == null)
@@ -460,8 +460,8 @@ namespace GeoIP.Models.IPv4
 
 			var PostalCodeEntry = await
 				(from postalcode in dbContext.PostalCodes
-					where postalcode.Value == PostalCodeValue
-					select postalcode)
+				 where postalcode.Value == PostalCodeValue
+				 select postalcode)
 				.FirstOrDefaultAsync();
 
 			if (PostalCodeEntry == null)
@@ -494,8 +494,8 @@ namespace GeoIP.Models.IPv4
 
 			var TimeZoneEntry = await
 				(from timezone in dbContext.TimeZones
-					where timezone.Value == TimeZoneValue
-					select timezone)
+				 where timezone.Value == TimeZoneValue
+				 select timezone)
 				.FirstOrDefaultAsync();
 
 			if (TimeZoneEntry == null)
