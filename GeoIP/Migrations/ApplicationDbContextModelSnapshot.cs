@@ -26,7 +26,7 @@ namespace GeoIP.Migrations
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<DateTime?>("Allocated")
-                        .HasColumnType("DATETIME2(0)");
+                        .HasColumnType("DATETIME2(2)");
 
                     b.Property<string>("Domain")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -48,7 +48,7 @@ namespace GeoIP.Migrations
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.Property<DateTime>("RetrieveTime")
-                        .HasColumnType("DATETIME2(0)");
+                        .HasColumnType("DATETIME2(2)");
 
                     b.Property<string>("Type")
                         .HasColumnType("NVARCHAR(MAX)");
@@ -238,7 +238,7 @@ namespace GeoIP.Migrations
                     b.Property<short?>("RegionNameId");
 
                     b.Property<DateTime>("RetrieveTime")
-                        .HasColumnType("DATETIME2(0)");
+                        .HasColumnType("DATETIME2(2)");
 
                     b.Property<byte>("Source");
 
@@ -296,7 +296,7 @@ namespace GeoIP.Migrations
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.Property<DateTime>("RetrieveTime")
-                        .HasColumnType("DATETIME2(0)");
+                        .HasColumnType("DATETIME2(2)");
 
                     b.HasKey("Id");
 

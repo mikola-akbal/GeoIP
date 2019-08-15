@@ -594,7 +594,7 @@ WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv
 			 * Занимает на 2 байта меньше места, по сравнению с DATETIME2(7) (по умолчанию)
 			 * Точность - в пределах секунды, здесь этого достаточно
 			*/
-			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(0)");
+			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(2)");
 			builder.Property(p => p.ASN).HasColumnType("INT");
 			builder.Property(p => p.Domain).HasColumnType("NVARCHAR(MAX)");
 		}

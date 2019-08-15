@@ -369,7 +369,7 @@ WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv
 			builder.Property(p => p.NominalCountryCode).HasColumnType("NVARCHAR(MAX)");
 			builder.Property(p => p.Description).HasColumnType("NVARCHAR(MAX)");
 
-			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(0)");
+			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(2)");
 		}
 	}
 }

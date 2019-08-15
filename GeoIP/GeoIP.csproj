@@ -18,6 +18,8 @@
     <Compile Remove="Migrations\20190810221409_1.Designer.cs" />
     <Compile Remove="Migrations\20190812220145_UkrainianPostalCode_UkrainianPostalDistrict.cs" />
     <Compile Remove="Migrations\20190812220145_UkrainianPostalCode_UkrainianPostalDistrict.Designer.cs" />
+    <Compile Remove="Migrations\20190815180034_DATETIME2.cs" />
+    <Compile Remove="Migrations\20190815180034_DATETIME2.Designer.cs" />
   </ItemGroup>
 
 

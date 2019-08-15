@@ -100,8 +100,8 @@ WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'ASs
 			builder.Property(p => p.Registry).HasColumnType("NVARCHAR(MAX)");
 			builder.Property(p => p.Type).HasColumnType("NVARCHAR(MAX)");
 
-			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(0)");
-			builder.Property(p => p.Allocated).HasColumnType("DATETIME2(0)");
+			builder.Property(p => p.RetrieveTime).HasColumnType("DATETIME2(2)");
+			builder.Property(p => p.Allocated).HasColumnType("DATETIME2(2)");
 		}
 	}
 }
