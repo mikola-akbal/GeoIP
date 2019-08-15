@@ -33,7 +33,7 @@ namespace GeoIP.Models
 
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
-			optionsBuilder.UseSqlServer(ConnectionString);
+			optionsBuilder.UseSqlServer(ConnectionString, options => options.EnableRetryOnFailure());
 		}
 
 
