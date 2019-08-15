@@ -31,8 +31,9 @@ namespace GeoIP.Services
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
 			Classes.IPv4.IPInfoWebCycle.Initialize();
+			//Classes.IPv4.KeyCDNWebCycle.Initialize();
 
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(20));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(5 * 60));
 			return Task.CompletedTask;
 		}
 

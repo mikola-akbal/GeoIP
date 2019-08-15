@@ -16,7 +16,7 @@ namespace GeoIP.Classes.IPv4
 	public static class IPInfoWebCycle
 	{
 		// Число получающих потоков и их мьютексы
-		private const UInt64 RetrieveCount = 12;
+		private const UInt64 RetrieveCount = 11;
 		private static Mutex[] RetrieveMutexes = null;
 
 		// Число парсящих потоков и их мьютексы
@@ -116,14 +116,14 @@ namespace GeoIP.Classes.IPv4
 		private static async Task RetrieveCycle()
 		{
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("IPInfo.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
+			await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
 
 			while (true)
 			{
 				NetBlock NetBlock = await NetBlock.GetRandomAsync();
 				if (NetBlock == null)
 				{
-					await Message.WriteAsync("IPInfo.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
+					await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
 					continue;
 				}
 
@@ -192,7 +192,7 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode SectionAddressDetailsSec = HtmlDocument.DocumentNode.SelectSingleNode("//section[@class='address-details-sec']");
 			if (SectionAddressDetailsSec == null)
 			{
-				await Message.WriteAsync("IPInfo.RetrieveSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. RequestString = {RequestString} - отсуцтвует 'section class='address-details-sec'.");
+				await Message.WriteAsync("IPInfoWebCycle.RetrieveSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. RequestString = {RequestString} - отсуцтвует 'section class='address-details-sec'.");
 				return;
 			}
 
@@ -210,7 +210,7 @@ namespace GeoIP.Classes.IPv4
 		private static async Task ParseCycle(UInt64 Index)
 		{
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("IPInfo.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
+			await Message.WriteAsync("IPInfoWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
 
 			while (true)
 			{
@@ -248,21 +248,21 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode DivLocation = HtmlDocument.DocumentNode.SelectSingleNode("//div[@class='address-block location-block']");
 			if (DivLocation == null)
 			{
-				await Message.WriteAsync("IPInfo.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - отсуцтвует 'div class='address-block location-block'.");
+				await Message.WriteAsync("IPInfoWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - отсуцтвует 'div class='address-block location-block'.");
 				return;
 			}
 
 			HtmlNode Ul = DivLocation.SelectSingleNode("./ul");
 			if (Ul == null)
 			{
-				await Message.WriteAsync("IPInfo.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - DivLocation - отсуцтвует Ul.");
+				await Message.WriteAsync("IPInfoWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - DivLocation - отсуцтвует Ul.");
 				return;
 			}
 
 			HtmlNodeCollection Lis = Ul.SelectNodes("./li");
 			if (Lis == null)
 			{
-				await Message.WriteAsync("IPInfo.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - DivLocation - Ul - отсуцтвуют li.");
+				await Message.WriteAsync("IPInfoWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {IPv4.Address.ToString(IPInfoWebResponse.Address)} - DivLocation - Ul - отсуцтвуют li.");
 				return;
 			}
 
