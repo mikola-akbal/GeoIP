@@ -55,7 +55,7 @@
 
 //		private static void RetrieveThread(object Parameter)
 //		{
-//			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+//			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 //			UInt64 Index = (UInt64)Parameter;
 
@@ -85,7 +85,7 @@
 
 //		private static void ParseThread(object Parameter)
 //		{
-//			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+//			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 //			UInt64 Index = (UInt64)Parameter;
 

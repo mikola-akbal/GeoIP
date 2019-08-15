@@ -56,7 +56,7 @@ namespace GeoIP.Classes.IPv4
 
 		private static void RetrieveThread(object Parameter)
 		{
-			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 			UInt64 Index = (UInt64)Parameter;
 
@@ -86,7 +86,7 @@ namespace GeoIP.Classes.IPv4
 
 		private static void ParseThread(object Parameter)
 		{
-			Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 			UInt64 Index = (UInt64)Parameter;
 
