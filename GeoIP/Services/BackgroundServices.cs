@@ -13,8 +13,8 @@ namespace GeoIP.Services
 		/* Флаги, которыми включай и выключай получение сведений в циклах
 		*/
 		private bool IPInfoWebCycleEnabled = true;
-		private bool KeyCDNAPICycleEnabled = true;
 		private bool KeyCDNWebCycleEnabled = true;
+		private bool KeyCDNAPICycleEnabled = true;
 
 
 
@@ -31,9 +31,9 @@ namespace GeoIP.Services
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
 			Classes.IPv4.IPInfoWebCycle.Initialize();
-			//Classes.IPv4.KeyCDNWebCycle.Initialize();
+			Classes.IPv4.KeyCDNWebCycle.Initialize();
 
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(5 * 60));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(30));
 			return Task.CompletedTask;
 		}
 
@@ -81,61 +81,26 @@ namespace GeoIP.Services
 
 
 
-		private static Mutex KeyCDNWebCycleMutex = new Mutex();
-
-		private static void KeyCDNWebCycle()
-		{
-			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
-
-			if (!KeyCDNWebCycleMutex.WaitOne(0))
-			{
-				return;
-			}
-
-			try
-			{
-				Task Task = Classes.IPv4.KeyCDN.RetrieveWebCycle();
-				Task.Wait();
-			}
-			catch (Exception Exception)
-			{
-				Message.Write("BackgroundServices.KeyCDNWebCycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
-				if (Exception.InnerException != null)
-				{
-					Message.Write("BackgroundServices.KeyCDNWebCycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
-				}
-			}
-			finally
-			{
-				KeyCDNWebCycleMutex.ReleaseMutex();
-			}
-		}
-
-
-
-
-
-
-
 
 
 		private void Alive(object state)
 		{
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
+
 			if (IPInfoWebCycleEnabled)
 			{
 				Classes.IPv4.IPInfoWebCycle.Alive();
+			}
+
+			if (KeyCDNWebCycleEnabled)
+			{
+				Classes.IPv4.KeyCDNWebCycle.Alive();
 			}
 
 			if (KeyCDNAPICycleEnabled)
 			{
 				Thread KeyCDNAPICycleThread = new Thread(KeyCDNAPICycle);
 				KeyCDNAPICycleThread.Start();
-			}
-
-			if (KeyCDNWebCycleEnabled)
-			{
-				Thread KeyCDNWebCycleThread = new Thread(KeyCDNWebCycle);
-				KeyCDNWebCycleThread.Start();
 			}
 		}
 

@@ -78,7 +78,7 @@ namespace GeoIP.Models
 
 
 		public DbSet<IPv4.Response.IPInfoWebResponse> IPv4IPInfoWebResponses { get; set; }
-		public DbSet<IPv4.Response.KeyCDNWebResponse> KeyCDNWebResponses { get; set; }
+		public DbSet<IPv4.Response.KeyCDNWebResponse> IPv4KeyCDNWebResponses { get; set; }
 
 
 

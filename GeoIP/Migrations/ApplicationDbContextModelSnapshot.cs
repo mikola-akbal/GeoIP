@@ -336,7 +336,7 @@ namespace GeoIP.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("KeyCDNWebResponses");
+                    b.ToTable("IPv4KeyCDNWebResponses");
                 });
 
             modelBuilder.Entity("GeoIP.Models.Message", b =>
