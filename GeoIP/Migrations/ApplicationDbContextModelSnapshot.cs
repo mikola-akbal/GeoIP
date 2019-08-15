@@ -331,6 +331,9 @@ namespace GeoIP.Migrations
                         .ValueGeneratedOnAdd()
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("Address")
+                        .HasColumnType("NVARCHAR(MAX)");
+
                     b.Property<string>("City")
                         .HasColumnType("NVARCHAR(MAX)");
 
@@ -339,6 +342,9 @@ namespace GeoIP.Migrations
                         .HasMaxLength(5);
 
                     b.Property<string>("District")
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<string>("Phone")
                         .HasColumnType("NVARCHAR(MAX)");
 
                     b.Property<string>("Region")

@@ -25,6 +25,12 @@ namespace GeoIP.Models.UkrainianPost
 		// Населённый пункт
 		public string City { get; set; }
 
+		// Адрес почтового отделения
+		public string Address { get; set; }
+
+		// Телефон почтового отделения
+		public string Phone { get; set; }
+
 
 
 
@@ -52,30 +58,56 @@ namespace GeoIP.Models.UkrainianPost
 			if (UkrainianPostalCode != null)
 			{
 				string Result = "";
+				bool PreviousPresent = false;
 
 				if (UkrainianPostalCode.Region != null)
 				{
 					Result += UkrainianPostalCode.Region + " область";
+					PreviousPresent = true;
 				}
 
 				if (UkrainianPostalCode.District != null)
 				{
-					if (UkrainianPostalCode.Region != null)
+					if (PreviousPresent)
 					{
 						Result += ", ";
 					}
 
 					Result += UkrainianPostalCode.District + " район";
+					PreviousPresent = true;
 				}
 
 				if (UkrainianPostalCode.City != null)
 				{
-					if (UkrainianPostalCode.Region != null || UkrainianPostalCode.District != null)
+					if (PreviousPresent)
 					{
 						Result += ", ";
 					}
 
 					Result += UkrainianPostalCode.City;
+					PreviousPresent = true;
+				}
+
+				if (UkrainianPostalCode.Address != null)
+				{
+					if (PreviousPresent)
+					{
+						Result += ", ";
+					}
+
+					Result += UkrainianPostalCode.Address;
+					PreviousPresent = true;
+				}
+
+				if (UkrainianPostalCode.Phone != null)
+				{
+					if (PreviousPresent)
+					{
+						Result += ", ";
+					}
+
+					Result += UkrainianPostalCode.Phone;
+					PreviousPresent = true;
 				}
 
 				return Result;
@@ -245,6 +277,9 @@ namespace GeoIP.Models.UkrainianPost
 			builder.Property(p => p.District).HasColumnType("NVARCHAR(MAX)");
 
 			builder.Property(p => p.City).HasColumnType("NVARCHAR(MAX)");
+
+			builder.Property(p => p.Address).HasColumnType("NVARCHAR(MAX)");
+			builder.Property(p => p.Phone).HasColumnType("NVARCHAR(MAX)");
 		}
 	}
 }
