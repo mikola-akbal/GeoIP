@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore;
+﻿using System;
+using GeoIP.Models;
+using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 
 namespace GeoIP
@@ -7,7 +9,18 @@ namespace GeoIP
 	{
 		public static void Main(string[] args)
 		{
-			CreateWebHostBuilder(args).Build().Run();
+			try
+			{
+				CreateWebHostBuilder(args).Build().Run();
+			}
+			catch (Exception Exception)
+			{
+				Message.Write("Main", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				if (Exception.InnerException != null)
+				{
+					Message.Write("Main", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
+				}
+			}
 		}
 
 		public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
