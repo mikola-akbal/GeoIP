@@ -18,25 +18,28 @@ namespace GeoIP.Controllers
 		[HttpGet]
 		public async Task<string> GetRandomIPv4NotRetrieved()
 		{
-			var IPv4NetBlock = await Models.IPv4.NetBlock.GetRandomAsync();
-			if (IPv4NetBlock == null)
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				return null;
-			}
+				var IPv4NetBlock = await Models.IPv4.NetBlock.GetRandomAsync(dbContext);
+				if (IPv4NetBlock == null)
+				{
+					return null;
+				}
 
-			/* Для более полного покрытия пространства адресов,
-			 * будем выбирать случайные адреса, по которым не получены сведения
-			 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
-			 * уже полученные сведения сведениями из других источников,
-			 * верни в вызов этой функции параметр Source.IPStack.
-			*/
-			UInt32? Address = await IPv4NetBlock.GetRandomNotRetrievedLightAsync(Source.IPStack);
-			if (Address == null)
-			{
-				return null;
-			}
+				/* Для более полного покрытия пространства адресов,
+				 * будем выбирать случайные адреса, по которым не получены сведения
+				 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+				 * уже полученные сведения сведениями из других источников,
+				 * верни в вызов этой функции параметр Source.IPStack.
+				*/
+				UInt32? Address = await IPv4NetBlock.GetRandomNotRetrievedLightAsync(dbContext, Source.IPStack);
+				if (Address == null)
+				{
+					return null;
+				}
 
-			return Classes.IPv4.Address.ToString((UInt32)Address);
+				return Classes.IPv4.Address.ToString((UInt32)Address);
+			}
 		}
 
 		[EnableCors("IPStackPolicy")]

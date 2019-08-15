@@ -239,7 +239,7 @@ namespace GeoIP.Models.IPv4
 		 * Делает несколько таких попыток.
 		 * Если угадать не удалось, возвращает null.
 		*/
-		public async Task<UInt32?> GetRandomNotRetrievedLightAsync(Source? Source = null)
+		public async Task<UInt32?> GetRandomNotRetrievedLightAsync(ApplicationDbContext dbContext, Source? Source = null)
 		{
 			UInt32 LessAddress_ = LessAddress();
 			UInt32 Capacity_ = (UInt32)Capacity();
@@ -268,13 +268,9 @@ namespace GeoIP.Models.IPv4
 					Query += $" GROUP BY Address";
 				}
 
-				Int32Value Int32Value;
-				using (ApplicationDbContext dbContext = new ApplicationDbContext())
-				{
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
-					Int32Value = await dbContext.Int32Value.FromSql(Query).FirstOrDefaultAsync();
+				Int32Value Int32Value = await dbContext.Int32Value.FromSql(Query).FirstOrDefaultAsync();
 #pragma warning restore EF1000 // Possible SQL injection vulnerability.
-				}
 
 				if (Int32Value == null)
 				{
@@ -327,7 +323,7 @@ WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv
 
 		/* Возвращает случайный NetBlock
 		*/
-		public static async Task<NetBlock> GetRandomAsync()
+		public static async Task<NetBlock> GetRandomAsync(ApplicationDbContext dbContext, bool Detach = true)
 		{
 			int Count = (int)await GetCountAsync();
 			if (Count < 1)
@@ -347,12 +343,16 @@ WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv
 			// Transact-SQL
 			string Query = $"SELECT * FROM IPv4NetBlocks ORDER BY Id OFFSET {RandomSkip} ROWS FETCH NEXT 1 ROWS ONLY";
 
-			NetBlock NetBlock;
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
-				NetBlock = await dbContext.IPv4NetBlocks.FromSql(Query).FirstOrDefaultAsync();
+			NetBlock NetBlock = await dbContext.IPv4NetBlocks.FromSql(Query).FirstOrDefaultAsync();
 #pragma warning restore EF1000 // Possible SQL injection vulnerability.
+
+			if (NetBlock != null)
+			{
+				if (Detach)
+				{
+					dbContext.Entry(NetBlock).State = EntityState.Detached;
+				}
 			}
 
 			return NetBlock;

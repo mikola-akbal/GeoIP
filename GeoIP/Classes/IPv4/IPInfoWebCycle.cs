@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Web;
 using GeoIP.Models;
 using GeoIP.Models.IPv4;
+using GeoIP.Models.IPv4.Response;
 using HtmlAgilityPack;
 using Microsoft.EntityFrameworkCore;
 
@@ -118,43 +119,46 @@ namespace GeoIP.Classes.IPv4
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
 			await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
 
-			while (true)
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				NetBlock NetBlock = await NetBlock.GetRandomAsync();
-				if (NetBlock == null)
+				while (true)
 				{
-					await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
-					continue;
-				}
-
-				/* Постоянные запросы к БД перегружают SQL сервер
-				 * Поэтому не запрашиваем количество НЕполученных,
-				 * а просто получаем какое-то постоянное количество
-				 * адресов для каждого случайного нетблока.
-				*/
-
-				for (UInt64 Index = 0; Index < 10; Index++)
-				{
-					/* Для более полного покрытия пространства адресов,
-					 * будем выбирать случайные адреса, по которым не получены сведения
-					 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
-					 * уже полученные сведения сведениями из других источников,
-					 * верни в вызов этой функции параметр Source.IPInfo.
-					*/
-					UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync();
-					if (Address == null)
+					NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
+					if (NetBlock == null)
 					{
-						break;
+						await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
+						continue;
 					}
 
-					await RetrieveSingle((UInt32)Address);
+					/* Постоянные запросы к БД перегружают SQL сервер
+					 * Поэтому не запрашиваем количество НЕполученных,
+					 * а просто получаем какое-то постоянное количество
+					 * адресов для каждого случайного нетблока.
+					*/
+
+					for (UInt64 Index = 0; Index < 10; Index++)
+					{
+						/* Для более полного покрытия пространства адресов,
+						 * будем выбирать случайные адреса, по которым не получены сведения
+						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+						 * уже полученные сведения сведениями из других источников,
+						 * верни в вызов этой функции параметр Source.IPInfo.
+						*/
+						UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
+						if (Address == null)
+						{
+							break;
+						}
+
+						await RetrieveSingle(dbContext, (UInt32)Address);
+					}
 				}
 			}
 		}
 
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
 
-		private static async Task RetrieveSingle(UInt32 Address)
+		private static async Task RetrieveSingle(ApplicationDbContext dbContext, UInt32 Address)
 		{
 			string RequestString = "https://ipinfo.io/" + IPv4.Address.ToString(Address);
 
@@ -196,15 +200,14 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
-				var IPInfoWebResponse = new Models.IPv4.Response.IPInfoWebResponse();
-				IPInfoWebResponse.Address = Address;
-				IPInfoWebResponse.Response = SectionAddressDetailsSec.InnerHtml;
-				dbContext.Entry(IPInfoWebResponse).State = EntityState.Added;
+			var IPInfoWebResponse = new IPInfoWebResponse();
+			IPInfoWebResponse.Address = Address;
+			IPInfoWebResponse.Response = SectionAddressDetailsSec.InnerHtml;
+			dbContext.Entry(IPInfoWebResponse).State = EntityState.Added;
 
-				await dbContext.SaveChangesAsync();
-			}
+			await dbContext.SaveChangesAsync();
+
+			dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
 		}
 
 		private static async Task ParseCycle(UInt64 Index)
@@ -212,35 +215,36 @@ namespace GeoIP.Classes.IPv4
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
 			await Message.WriteAsync("IPInfoWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
 
-			while (true)
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				Models.IPv4.Response.IPInfoWebResponse IPInfoWebResponse;
-				using (ApplicationDbContext dbContext = new ApplicationDbContext())
+				while (true)
 				{
-					IPInfoWebResponse = await
+					var IPInfoWebResponse = await
 						(from ipv4ipinfowebresponse in dbContext.IPv4IPInfoWebResponses
 						 where ipv4ipinfowebresponse.Id % (Int64)ParseCount == (Int64)Index
 						 select ipv4ipinfowebresponse)
 						.FirstOrDefaultAsync();
-				}
 
-				if (IPInfoWebResponse == null)
-				{
-					Thread.Sleep(400);
-					continue;
-				}
+					if (IPInfoWebResponse == null)
+					{
+						Thread.Sleep(500);
+						continue;
+					}
 
-				await ParseSingle(IPInfoWebResponse);
+					dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
 
-				using (ApplicationDbContext dbContext = new ApplicationDbContext())
-				{
+					await ParseSingle(dbContext, IPInfoWebResponse);
+
 					dbContext.Entry(IPInfoWebResponse).State = EntityState.Deleted;
+
 					await dbContext.SaveChangesAsync();
+
+					dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
 				}
 			}
 		}
 
-		private static async Task ParseSingle(Models.IPv4.Response.IPInfoWebResponse IPInfoWebResponse)
+		private static async Task ParseSingle(ApplicationDbContext dbContext, IPInfoWebResponse IPInfoWebResponse)
 		{
 			HtmlDocument HtmlDocument = new HtmlDocument();
 			HtmlDocument.LoadHtml(IPInfoWebResponse.Response);
@@ -533,39 +537,38 @@ namespace GeoIP.Classes.IPv4
 				}
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var IPv4Information = await
+				(from ipv4information in dbContext.IPv4Informations
+				 where ipv4information.Address == IPInfoWebResponse.Address &&
+					   ipv4information.Source == Source.IPInfo
+				 select ipv4information)
+				.FirstOrDefaultAsync();
+
+			if (IPv4Information == null)
 			{
-				var IPv4Information = await
-					(from ipv4information in dbContext.IPv4Informations
-					 where ipv4information.Address == IPInfoWebResponse.Address &&
-						   ipv4information.Source == Source.IPInfo
-					 select ipv4information)
-					.FirstOrDefaultAsync();
-
-				if (IPv4Information == null)
-				{
-					IPv4Information = new Information();
-					IPv4Information.Address = IPInfoWebResponse.Address;
-					IPv4Information.Source = Source.IPInfo;
-					dbContext.Entry(IPv4Information).State = EntityState.Added;
-				}
-
-				IPv4Information.ASN = ASN;
-				await IPv4Information.SetISPAsync(dbContext, ISP);
-				await IPv4Information.SetCountryCodeAsync(dbContext, CountryCode);
-				await IPv4Information.SetCountryNameAsync(dbContext, CountryName);
-				await IPv4Information.SetRegionNameAsync(dbContext, RegionName);
-				await IPv4Information.SetCityAsync(dbContext, City);
-				IPv4Information.Latitude = Latitude;
-				IPv4Information.Longitude = Longitude;
-				await IPv4Information.SetPostalCodeAsync(dbContext, PostalCode);
-
-				IPv4Information.Domain = Domain;
-
-				IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
-
-				await dbContext.SaveChangesAsync();
+				IPv4Information = new Information();
+				IPv4Information.Address = IPInfoWebResponse.Address;
+				IPv4Information.Source = Source.IPInfo;
+				dbContext.Entry(IPv4Information).State = EntityState.Added;
 			}
+
+			IPv4Information.ASN = ASN;
+			await IPv4Information.SetISPAsync(dbContext, ISP);
+			await IPv4Information.SetCountryCodeAsync(dbContext, CountryCode);
+			await IPv4Information.SetCountryNameAsync(dbContext, CountryName);
+			await IPv4Information.SetRegionNameAsync(dbContext, RegionName);
+			await IPv4Information.SetCityAsync(dbContext, City);
+			IPv4Information.Latitude = Latitude;
+			IPv4Information.Longitude = Longitude;
+			await IPv4Information.SetPostalCodeAsync(dbContext, PostalCode);
+
+			IPv4Information.Domain = Domain;
+
+			IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
+
+			await dbContext.SaveChangesAsync();
+
+			dbContext.Entry(IPv4Information).State = EntityState.Detached;
 		}
 	}
 }

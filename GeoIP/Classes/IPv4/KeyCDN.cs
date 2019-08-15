@@ -21,36 +21,39 @@ namespace GeoIP.Classes.IPv4
 
 			Random Random = new Random((int)DateTime.UtcNow.Ticks);
 
-			while (true)
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				NetBlock NetBlock = await NetBlock.GetRandomAsync();
-				if (NetBlock == null)
+				while (true)
 				{
-					await Message.WriteAsync("KeyCDN.RetrieveAPICycle", "NetBlock == null");
-					continue;
-				}
-
-				/* Постоянные запросы к БД перегружают SQL сервер
-				 * Поэтому не запрашиваем количество НЕполученных,
-				 * а просто получаем какое-то постоянное количество
-				 * адресов для каждого случайного нетблока.
-				*/
-
-				for (UInt32 Index = 0; Index < 10; Index++)
-				{
-					/* Для более полного покрытия пространства адресов,
-					 * будем выбирать случайные адреса, по которым не получены сведения
-					 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
-					 * уже полученные сведения сведениями из других источников,
-					 * верни в вызов этой функции параметр Source.KeyCDN.
-					*/
-					UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync();
-					if (Address == null)
+					NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
+					if (NetBlock == null)
 					{
-						break;
+						await Message.WriteAsync("KeyCDN.RetrieveAPICycle", "NetBlock == null");
+						continue;
 					}
 
-					await RetrieveAPISingle((UInt32)Address);
+					/* Постоянные запросы к БД перегружают SQL сервер
+					 * Поэтому не запрашиваем количество НЕполученных,
+					 * а просто получаем какое-то постоянное количество
+					 * адресов для каждого случайного нетблока.
+					*/
+
+					for (UInt32 Index = 0; Index < 10; Index++)
+					{
+						/* Для более полного покрытия пространства адресов,
+						 * будем выбирать случайные адреса, по которым не получены сведения
+						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+						 * уже полученные сведения сведениями из других источников,
+						 * верни в вызов этой функции параметр Source.KeyCDN.
+						*/
+						UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
+						if (Address == null)
+						{
+							break;
+						}
+
+						await RetrieveAPISingle(dbContext, (UInt32)Address);
+					}
 				}
 			}
 		}
@@ -130,7 +133,7 @@ namespace GeoIP.Classes.IPv4
 		*/
 		private static DateTime LastCallToAPI = DateTime.MinValue;
 
-		private static async Task RetrieveAPISingle(UInt32 Address)
+		private static async Task RetrieveAPISingle(ApplicationDbContext dbContext, UInt32 Address)
 		{
 			string AddressAsString = IPv4.Address.ToString(Address);
 
@@ -191,65 +194,64 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var IPv4Information = await
+				(from ipv4information in dbContext.IPv4Informations
+				 where ipv4information.Address == Address &&
+					   ipv4information.Source == Source.KeyCDN
+				 select ipv4information)
+				.FirstOrDefaultAsync();
+
+			if (IPv4Information == null)
 			{
-				var IPv4Information = await
-					(from ipv4information in dbContext.IPv4Informations
-					 where ipv4information.Address == Address &&
-						   ipv4information.Source == Source.KeyCDN
-					 select ipv4information)
-					.FirstOrDefaultAsync();
+				IPv4Information = new Information();
+				IPv4Information.Address = Address;
+				IPv4Information.Source = Source.KeyCDN;
+				dbContext.Entry(IPv4Information).State = EntityState.Added;
+			}
 
-				if (IPv4Information == null)
+			/* В KeyCDN API, ASN - это просто число
+			 * И это хорошо :)
+			*/
+			if (Result.data.geo.asn != null)
+			{
+				if (Result.data.geo.asn.Length > 0)
 				{
-					IPv4Information = new Models.IPv4.Information();
-					IPv4Information.Address = Address;
-					IPv4Information.Source = Source.KeyCDN;
-					dbContext.Entry(IPv4Information).State = EntityState.Added;
-				}
-
-				/* В KeyCDN API, ASN - это просто число
-				 * И это хорошо :)
-				*/
-				if (Result.data.geo.asn != null)
-				{
-					if (Result.data.geo.asn.Length > 0)
+					UInt32 PreparedASN = 0;
+					bool formatException = false;
+					try
 					{
-						UInt32 PreparedASN = 0;
-						bool formatException = false;
-						try
-						{
-							PreparedASN = UInt32.Parse(Result.data.geo.asn);
-						}
-						catch (FormatException)
-						{
-							formatException = true;
-						}
+						PreparedASN = UInt32.Parse(Result.data.geo.asn);
+					}
+					catch (FormatException)
+					{
+						formatException = true;
+					}
 
-						if (!formatException)
-						{
-							IPv4Information.ASN = PreparedASN;
-						}
+					if (!formatException)
+					{
+						IPv4Information.ASN = PreparedASN;
 					}
 				}
-
-				await IPv4Information.SetISPAsync(dbContext, Result.data.geo.isp);
-				await IPv4Information.SetContinentCodeAsync(dbContext, Result.data.geo.continent_code);
-				await IPv4Information.SetContinentNameAsync(dbContext, Result.data.geo.continent_name);
-				await IPv4Information.SetCountryCodeAsync(dbContext, Result.data.geo.country_code);
-				await IPv4Information.SetCountryNameAsync(dbContext, Result.data.geo.country_name);
-				await IPv4Information.SetRegionCodeAsync(dbContext, Result.data.geo.region_code);
-				await IPv4Information.SetRegionNameAsync(dbContext, Result.data.geo.region_name);
-				await IPv4Information.SetCityAsync(dbContext, Result.data.geo.city);
-				await IPv4Information.SetPostalCodeAsync(dbContext, Result.data.geo.postal_code);
-				IPv4Information.Latitude = Result.data.geo.latitude;
-				IPv4Information.Longitude = Result.data.geo.longitude;
-				await IPv4Information.SetTimeZoneAsync(dbContext, Result.data.geo.timezone);
-
-				IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
-
-				await dbContext.SaveChangesAsync();
 			}
+
+			await IPv4Information.SetISPAsync(dbContext, Result.data.geo.isp);
+			await IPv4Information.SetContinentCodeAsync(dbContext, Result.data.geo.continent_code);
+			await IPv4Information.SetContinentNameAsync(dbContext, Result.data.geo.continent_name);
+			await IPv4Information.SetCountryCodeAsync(dbContext, Result.data.geo.country_code);
+			await IPv4Information.SetCountryNameAsync(dbContext, Result.data.geo.country_name);
+			await IPv4Information.SetRegionCodeAsync(dbContext, Result.data.geo.region_code);
+			await IPv4Information.SetRegionNameAsync(dbContext, Result.data.geo.region_name);
+			await IPv4Information.SetCityAsync(dbContext, Result.data.geo.city);
+			await IPv4Information.SetPostalCodeAsync(dbContext, Result.data.geo.postal_code);
+			IPv4Information.Latitude = Result.data.geo.latitude;
+			IPv4Information.Longitude = Result.data.geo.longitude;
+			await IPv4Information.SetTimeZoneAsync(dbContext, Result.data.geo.timezone);
+
+			IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
+
+			await dbContext.SaveChangesAsync();
+
+			dbContext.Entry(IPv4Information).State = EntityState.Detached;
 		}
 
 		public static async Task RetrieveWebCycle()
@@ -259,43 +261,46 @@ namespace GeoIP.Classes.IPv4
 
 			Random Random = new Random((int)DateTime.UtcNow.Ticks);
 
-			while (true)
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				NetBlock NetBlock = await NetBlock.GetRandomAsync();
-				if (NetBlock == null)
+				while (true)
 				{
-					await Message.WriteAsync("KeyCDN.RetrieveWebCycle", "NetBlock == null");
-					continue;
-				}
-
-				/* Постоянные запросы к БД перегружают SQL сервер
-				 * Поэтому не запрашиваем количество НЕполученных,
-				 * а просто получаем какое-то постоянное количество
-				 * адресов для каждого случайного нетблока.
-				*/
-
-				for (UInt32 Index = 0; Index < 10; Index++)
-				{
-					/* Для более полного покрытия пространства адресов,
-					 * будем выбирать случайные адреса, по которым не получены сведения
-					 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
-					 * уже полученные сведения сведениями из других источников,
-					 * верни в вызов этой функции параметр Source.KeyCDN.
-					*/
-					UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync();
-					if (Address == null)
+					NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
+					if (NetBlock == null)
 					{
-						break;
+						await Message.WriteAsync("KeyCDN.RetrieveWebCycle", "NetBlock == null");
+						continue;
 					}
 
-					await RetrieveWebSingle((UInt32)Address);
+					/* Постоянные запросы к БД перегружают SQL сервер
+					 * Поэтому не запрашиваем количество НЕполученных,
+					 * а просто получаем какое-то постоянное количество
+					 * адресов для каждого случайного нетблока.
+					*/
+
+					for (UInt32 Index = 0; Index < 10; Index++)
+					{
+						/* Для более полного покрытия пространства адресов,
+						 * будем выбирать случайные адреса, по которым не получены сведения
+						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+						 * уже полученные сведения сведениями из других источников,
+						 * верни в вызов этой функции параметр Source.KeyCDN.
+						*/
+						UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
+						if (Address == null)
+						{
+							break;
+						}
+
+						await RetrieveWebSingle(dbContext, (UInt32)Address);
+					}
 				}
 			}
 		}
 
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
 
-		private static async Task RetrieveWebSingle(UInt32 Address)
+		private static async Task RetrieveWebSingle(ApplicationDbContext dbContext, UInt32 Address)
 		{
 			string AddressAsString = IPv4.Address.ToString(Address);
 
@@ -602,42 +607,41 @@ namespace GeoIP.Classes.IPv4
 				}
 			}
 
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			var IPv4Information = await
+				(from ipv4information in dbContext.IPv4Informations
+				 where ipv4information.Address == Address &&
+					   ipv4information.Source == Source.KeyCDN
+				 select ipv4information)
+				.FirstOrDefaultAsync();
+
+			if (IPv4Information == null)
 			{
-				var IPv4Information = await
-					(from ipv4information in dbContext.IPv4Informations
-					 where ipv4information.Address == Address &&
-						   ipv4information.Source == Source.KeyCDN
-					 select ipv4information)
-					.FirstOrDefaultAsync();
-
-				if (IPv4Information == null)
-				{
-					IPv4Information = new Models.IPv4.Information();
-					IPv4Information.Address = Address;
-					IPv4Information.Source = Source.KeyCDN;
-					dbContext.Entry(IPv4Information).State = EntityState.Added;
-				}
-
-				IPv4Information.ASN = ASN;
-
-				await IPv4Information.SetISPAsync(dbContext, ISP);
-				await IPv4Information.SetContinentCodeAsync(dbContext, ContinentCode);
-				await IPv4Information.SetContinentNameAsync(dbContext, ContinentName);
-				await IPv4Information.SetCountryCodeAsync(dbContext, CountryCode);
-				await IPv4Information.SetCountryNameAsync(dbContext, CountryName);
-				await IPv4Information.SetRegionCodeAsync(dbContext, RegionCode);
-				await IPv4Information.SetRegionNameAsync(dbContext, RegionName);
-				await IPv4Information.SetCityAsync(dbContext, City);
-				await IPv4Information.SetPostalCodeAsync(dbContext, PostalCode);
-				await IPv4Information.SetTimeZoneAsync(dbContext, TimeZone);
-				IPv4Information.Latitude = Latitude;
-				IPv4Information.Longitude = Longitude;
-
-				IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
-
-				await dbContext.SaveChangesAsync();
+				IPv4Information = new Information();
+				IPv4Information.Address = Address;
+				IPv4Information.Source = Source.KeyCDN;
+				dbContext.Entry(IPv4Information).State = EntityState.Added;
 			}
+
+			IPv4Information.ASN = ASN;
+
+			await IPv4Information.SetISPAsync(dbContext, ISP);
+			await IPv4Information.SetContinentCodeAsync(dbContext, ContinentCode);
+			await IPv4Information.SetContinentNameAsync(dbContext, ContinentName);
+			await IPv4Information.SetCountryCodeAsync(dbContext, CountryCode);
+			await IPv4Information.SetCountryNameAsync(dbContext, CountryName);
+			await IPv4Information.SetRegionCodeAsync(dbContext, RegionCode);
+			await IPv4Information.SetRegionNameAsync(dbContext, RegionName);
+			await IPv4Information.SetCityAsync(dbContext, City);
+			await IPv4Information.SetPostalCodeAsync(dbContext, PostalCode);
+			await IPv4Information.SetTimeZoneAsync(dbContext, TimeZone);
+			IPv4Information.Latitude = Latitude;
+			IPv4Information.Longitude = Longitude;
+
+			IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
+
+			await dbContext.SaveChangesAsync();
+
+			dbContext.Entry(IPv4Information).State = EntityState.Detached;
 		}
 	}
 }
