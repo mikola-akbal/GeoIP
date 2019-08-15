@@ -1,0 +1,15 @@
+﻿@{
+	ViewData["Title"] = "Import Address Phone";
+}
+
+<h1>Import Address Phone</h1>
+<hr />
+
+<form method="post" asp-controller="PostalCode" asp-action="ImportAddressPhone" enctype="multipart/form-data">
+	<div class="form-group">
+		<h6>Выберите файл:</h6>
+		<input type="file" name="File" accept="*" />
+	</div>
+
+	<button type="submit" class="btn btn-primary">Загрузить</button>
+</form>
