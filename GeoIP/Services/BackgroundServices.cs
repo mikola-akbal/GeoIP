@@ -33,7 +33,7 @@ namespace GeoIP.Services
 			Classes.IPv4.IPInfoWebCycle.Initialize();
 			Classes.IPv4.KeyCDNWebCycle.Initialize();
 
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(30));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
 			return Task.CompletedTask;
 		}
 

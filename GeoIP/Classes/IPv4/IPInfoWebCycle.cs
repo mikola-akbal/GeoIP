@@ -24,21 +24,6 @@ namespace GeoIP.Classes.IPv4
 		private const UInt64 ParseCount = 20;
 		private static Mutex[] ParseMutexes = null;
 
-		public static void Alive()
-		{
-			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
-			{
-				Thread retrieveThread = new Thread(RetrieveThread);
-				retrieveThread.Start(Index);
-			}
-
-			for (UInt64 Index = 0; Index < ParseCount; Index++)
-			{
-				Thread parseThread = new Thread(ParseThread);
-				parseThread.Start(Index);
-			}
-		}
-
 		public static void Initialize()
 		{
 			RetrieveMutexes = new Mutex[RetrieveCount];
@@ -51,6 +36,31 @@ namespace GeoIP.Classes.IPv4
 			for (UInt64 Index = 0; Index < ParseCount; Index++)
 			{
 				ParseMutexes[Index] = new Mutex();
+			}
+		}
+
+		public static void Alive()
+		{
+			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
+			{
+				if (RetrieveMutexes[Index].WaitOne(0))
+				{
+					RetrieveMutexes[Index].ReleaseMutex();
+
+					Thread retrieveThread = new Thread(RetrieveThread);
+					retrieveThread.Start(Index);
+				}
+			}
+
+			for (UInt64 Index = 0; Index < ParseCount; Index++)
+			{
+				if (ParseMutexes[Index].WaitOne(0))
+				{
+					ParseMutexes[Index].ReleaseMutex();
+
+					Thread parseThread = new Thread(ParseThread);
+					parseThread.Start(Index);
+				}
 			}
 		}
 
