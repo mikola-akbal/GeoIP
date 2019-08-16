@@ -63,11 +63,7 @@ namespace GeoIP.Services
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("BackgroundServices.KeyCDNAPICycle", $"Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
-				if (Exception.InnerException != null)
-				{
-					Message.Write("BackgroundServices.KeyCDNAPICycle", $"InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
-				}
+				Message.WriteException("BackgroundServices.KeyCDNAPICycle", Exception);
 			}
 			finally
 			{

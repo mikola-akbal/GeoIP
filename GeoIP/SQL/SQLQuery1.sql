@@ -1,4 +1,0 @@
-USE GeoIP;
-GO
-
-SELECT COUNT(*) FROM IPv4Informations

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace GeoIP.Models
@@ -34,11 +35,6 @@ namespace GeoIP.Models
 			}
 		}
 
-		public static void Write(string Message)
-		{
-			Write(null, Message);
-		}
-
 		public static async Task WriteAsync(string Author, string Message)
 		{
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
@@ -52,9 +48,17 @@ namespace GeoIP.Models
 			}
 		}
 
-		public static async Task WriteAsync(string Message)
+		public static void WriteException(string Author, Exception Exception)
 		{
-			await WriteAsync(null, Message);
+			Exception CurrentException = Exception;
+			UInt64 StackIndex = 0;
+			while (CurrentException != null)
+			{
+				Message.Write(Author, $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception. StackIndex {StackIndex}. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+
+				CurrentException = CurrentException.InnerException;
+				StackIndex++;
+			}
 		}
 	}
 

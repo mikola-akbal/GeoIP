@@ -81,11 +81,7 @@ namespace GeoIP.Classes.IPv4
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("KeyCDNWebCycle.RetrieveThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
-				if (Exception.InnerException != null)
-				{
-					Message.Write("KeyCDNWebCycle.RetrieveThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
-				}
+				Message.WriteException("KeyCDNWebCycle.RetrieveThread", Exception);
 			}
 			finally
 			{
@@ -111,11 +107,7 @@ namespace GeoIP.Classes.IPv4
 			}
 			catch (Exception Exception)
 			{
-				Message.Write("KeyCDNWebCycle.ParseThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
-				if (Exception.InnerException != null)
-				{
-					Message.Write("KeyCDNWebCycle.ParseThread", $"Thread {Thread.CurrentThread.ManagedThreadId}. InnerException. Type = {Exception.InnerException.GetType().Name}. Message = \"{Exception.InnerException.Message}\".");
-				}
+				Message.WriteException("KeyCDNWebCycle.ParseThread", Exception);
 			}
 			finally
 			{
