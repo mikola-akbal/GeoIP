@@ -21,7 +21,10 @@ document.getElementsByTagName('head')[0].appendChild(script);
 
 
 
+ * Частота запросов:
  * 
+ * Позволяет 100 запросов
+ * 2019.08.17 13:31
  * 
 */
 
@@ -39,6 +42,7 @@ function GeoIPAction() {
 
 					// Если GeoIP не прислала адрес
 					if (Address == null || Address == undefined || Address == "") {
+						console.log("GeoIP не прислала адрес");
 						resolve();
 					}
 
@@ -49,11 +53,6 @@ function GeoIPAction() {
 
 					var TimerVariable = setInterval(function () {
 						/* Rate limit reached. Try again later. :(
-						 * 
-						 * 40 адресов позволил взять, после этого перестал выдавать.
-						 * Правда, перед этим пробовал впустую другие.
-						 * 
-						 * Получилось 100 за раз.
 						 * 
 						 * <div class="i_body error rate_limit_exceeded"></div>
 						*/
