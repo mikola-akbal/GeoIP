@@ -44,8 +44,8 @@ namespace GeoIP
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
 
-			//IPInfoWebCycle.Run();
-			//KeyCDNWebCycle.Run();
+			IPInfoWebCycle.Run();
+			KeyCDNWebCycle.Run();
 			KeyCDNAPICycle.Run();
 		}
 

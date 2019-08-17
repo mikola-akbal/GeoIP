@@ -44,11 +44,12 @@ namespace GeoIP.Classes.IPv4
 		public static void Run()
 		{
 			CreateMutexes();
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(60));
 		}
 
 		private static void Alive(object State)
 		{
+			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
@@ -76,6 +77,7 @@ namespace GeoIP.Classes.IPv4
 
 		private static void RetrieveThread(object Parameter)
 		{
+			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 			UInt64 Index = (UInt64)Parameter;
@@ -102,6 +104,7 @@ namespace GeoIP.Classes.IPv4
 
 		private static void ParseThread(object Parameter)
 		{
+			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
 			UInt64 Index = (UInt64)Parameter;

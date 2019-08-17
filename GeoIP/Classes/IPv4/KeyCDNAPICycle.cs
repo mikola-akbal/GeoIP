@@ -20,15 +20,13 @@ namespace GeoIP.Classes.IPv4
 
 		public static void Run()
 		{
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(60));
 		}
 
 		private static void Alive(object State)
 		{
 			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
-
-			Message.Write("TEST.Thread.KeyCDNAPICycle.Alive", $"ManagedThreadId = {Thread.CurrentThread.ManagedThreadId}. Name = {Thread.CurrentThread.Name}. ExecutionContext = {Thread.CurrentThread.ExecutionContext}.");
 
 			if (RetrieveMutex.WaitOne(0))
 			{
