@@ -18,6 +18,8 @@ namespace GeoIP.Classes.IPv4
 	{
 		private static Timer Timer;
 
+		private static Mutex AliveMutex = new Mutex();
+
 		// Число получающих потоков и их мьютексы
 		private const UInt64 RetrieveCount = 11;
 		private static Mutex[] RetrieveMutexes = null;
@@ -44,34 +46,56 @@ namespace GeoIP.Classes.IPv4
 		public static void Run()
 		{
 			CreateMutexes();
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(60));
+
+			Timer = new Timer(AliveThread, null, TimeSpan.Zero, TimeSpan.FromSeconds(15 * 60));
 		}
 
-		private static void Alive(object State)
+		private static void AliveThread(object State)
 		{
 			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
-			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
+			if (!AliveMutex.WaitOne(0))
 			{
-				if (RetrieveMutexes[Index].WaitOne(0))
-				{
-					RetrieveMutexes[Index].ReleaseMutex();
-
-					Thread retrieveThread = new Thread(RetrieveThread);
-					retrieveThread.Start(Index);
-				}
+				return;
 			}
 
-			for (UInt64 Index = 0; Index < ParseCount; Index++)
+			try
 			{
-				if (ParseMutexes[Index].WaitOne(0))
+				while (true)
 				{
-					ParseMutexes[Index].ReleaseMutex();
+					for (UInt64 Index = 0; Index < RetrieveCount; Index++)
+					{
+						if (RetrieveMutexes[Index].WaitOne(0))
+						{
+							RetrieveMutexes[Index].ReleaseMutex();
 
-					Thread parseThread = new Thread(ParseThread);
-					parseThread.Start(Index);
+							Thread retrieveThread = new Thread(RetrieveThread);
+							retrieveThread.Start(Index);
+						}
+					}
+
+					for (UInt64 Index = 0; Index < ParseCount; Index++)
+					{
+						if (ParseMutexes[Index].WaitOne(0))
+						{
+							ParseMutexes[Index].ReleaseMutex();
+
+							Thread parseThread = new Thread(ParseThread);
+							parseThread.Start(Index);
+						}
+					}
+
+					Thread.Sleep(15 * 1000);
 				}
+			}
+			catch (Exception Exception)
+			{
+				Message.WriteException("IPInfoWebCycle.AliveThread", Exception);
+			}
+			finally
+			{
+				AliveMutex.ReleaseMutex();
 			}
 		}
 

@@ -15,33 +15,55 @@ namespace GeoIP.Classes.IPv4
 	{
 		private static Timer Timer;
 
+		private static Mutex AliveMutex = new Mutex();
 		private static Mutex RetrieveMutex = new Mutex();
 		private static Mutex ParseMutex = new Mutex();
 
 		public static void Run()
 		{
-			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(60));
+			Timer = new Timer(AliveThread, null, TimeSpan.Zero, TimeSpan.FromSeconds(15 * 60));
 		}
 
-		private static void Alive(object State)
+		private static void AliveThread(object State)
 		{
 			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
 
-			if (RetrieveMutex.WaitOne(0))
+			if (!AliveMutex.WaitOne(0))
 			{
-				RetrieveMutex.ReleaseMutex();
-
-				Thread retrieveThread = new Thread(RetrieveThread);
-				retrieveThread.Start();
+				return;
 			}
 
-			if (ParseMutex.WaitOne(0))
+			try
 			{
-				ParseMutex.ReleaseMutex();
+				while (true)
+				{
+					if (RetrieveMutex.WaitOne(0))
+					{
+						RetrieveMutex.ReleaseMutex();
 
-				Thread parseThread = new Thread(ParseThread);
-				parseThread.Start();
+						Thread retrieveThread = new Thread(RetrieveThread);
+						retrieveThread.Start();
+					}
+
+					if (ParseMutex.WaitOne(0))
+					{
+						ParseMutex.ReleaseMutex();
+
+						Thread parseThread = new Thread(ParseThread);
+						parseThread.Start();
+					}
+
+					Thread.Sleep(15 * 1000);
+				}
+			}
+			catch (Exception Exception)
+			{
+				Message.WriteException("KeyCDNAPICycle.AliveThread", Exception);
+			}
+			finally
+			{
+				AliveMutex.ReleaseMutex();
 			}
 		}
 
