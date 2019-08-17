@@ -1,22 +1,106 @@
-﻿using GeoIP.Models;
-using GeoIP.Models.IPv4;
-using Microsoft.EntityFrameworkCore;
-using System;
+﻿using System;
 using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using GeoIP.Models;
+using GeoIP.Models.IPv4;
+using GeoIP.Models.IPv4.Response;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 namespace GeoIP.Classes.IPv4
 {
-	public static class KeyCDN
+	public static class KeyCDNAPICycle
 	{
-		public static async Task RetrieveAPICycle()
+		private static Timer Timer;
+
+		private static Mutex RetrieveMutex = new Mutex();
+		private static Mutex ParseMutex = new Mutex();
+
+		public static void Run()
+		{
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+		}
+
+		private static void Alive(object State)
+		{
+			Thread.CurrentThread.IsBackground = true;
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
+
+			Message.Write("TEST.Thread.KeyCDNAPICycle.Alive", $"ManagedThreadId = {Thread.CurrentThread.ManagedThreadId}. Name = {Thread.CurrentThread.Name}. ExecutionContext = {Thread.CurrentThread.ExecutionContext}.");
+
+			if (RetrieveMutex.WaitOne(0))
+			{
+				RetrieveMutex.ReleaseMutex();
+
+				Thread retrieveThread = new Thread(RetrieveThread);
+				retrieveThread.Start();
+			}
+
+			if (ParseMutex.WaitOne(0))
+			{
+				ParseMutex.ReleaseMutex();
+
+				Thread parseThread = new Thread(ParseThread);
+				parseThread.Start();
+			}
+		}
+
+		private static void RetrieveThread()
+		{
+			Thread.CurrentThread.IsBackground = true;
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
+
+			if (!RetrieveMutex.WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = RetrieveCycle();
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.WriteException("KeyCDNAPICycle.RetrieveThread", Exception);
+			}
+			finally
+			{
+				RetrieveMutex.ReleaseMutex();
+			}
+		}
+
+		private static void ParseThread()
+		{
+			Thread.CurrentThread.IsBackground = true;
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
+
+			if (!ParseMutex.WaitOne(0))
+			{
+				return;
+			}
+
+			try
+			{
+				Task Task = ParseCycle();
+				Task.Wait();
+			}
+			catch (Exception Exception)
+			{
+				Message.WriteException("KeyCDNAPICycle.ParseThread", Exception);
+			}
+			finally
+			{
+				ParseMutex.ReleaseMutex();
+			}
+		}
+
+		private static async Task RetrieveCycle()
 		{
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("KeyCDN.RetrieveAPICycle", $"Начало получения: {TimeBegin}");
-
-			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+			await Message.WriteAsync("KeyCDNAPICycle.RetrieveCycle", $"Начало получения: {TimeBegin}");
 
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
@@ -25,7 +109,7 @@ namespace GeoIP.Classes.IPv4
 					NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
 					if (NetBlock == null)
 					{
-						await Message.WriteAsync("KeyCDN.RetrieveAPICycle", "NetBlock == null");
+						await Message.WriteAsync("KeyCDNAPICycle.RetrieveCycle", $"NetBlock == null");
 						continue;
 					}
 
@@ -35,13 +119,13 @@ namespace GeoIP.Classes.IPv4
 					 * адресов для каждого случайного нетблока.
 					*/
 
-					for (UInt32 Index = 0; Index < 10; Index++)
+					for (UInt64 Index = 0; Index < 10; Index++)
 					{
 						/* Для более полного покрытия пространства адресов,
 						 * будем выбирать случайные адреса, по которым не получены сведения
 						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
 						 * уже полученные сведения сведениями из других источников,
-						 * верни в вызов этой функции параметр Source.KeyCDN.
+						 * верни в вызов этой функции параметр Source.IPInfo.
 						*/
 						UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
 						if (Address == null)
@@ -49,8 +133,87 @@ namespace GeoIP.Classes.IPv4
 							break;
 						}
 
-						await RetrieveAPISingle(dbContext, (UInt32)Address);
+						await RetrieveSingle(dbContext, (UInt32)Address);
 					}
+				}
+			}
+		}
+
+		/* Время последнего обращения к API KeyCDN
+		 * В документации указано не более 3 запросов в секунду
+		*/
+		private static DateTime LastCallToAPI = DateTime.MinValue;
+
+		private static async Task RetrieveSingle(ApplicationDbContext dbContext, UInt32 Address)
+		{
+			string AddressAsString = IPv4.Address.ToString(Address);
+
+			string RequestString = "https://tools.keycdn.com/geo.json?host=" + AddressAsString;
+
+			HttpRequestMessage Request = new HttpRequestMessage(HttpMethod.Get, RequestString);
+			Request.Headers.Add("Accept", "application/json");
+			Request.Headers.Add("User-Agent", "HttpClient");
+
+			HttpClient Client = new HttpClient();
+
+			// Не больше 3 запросов в секунду
+			TimeSpan TimeSinceLastCall = DateTime.UtcNow.ToLocalTime() - LastCallToAPI;
+			if (TimeSinceLastCall.TotalMilliseconds < 334)
+			{
+				Thread.Sleep(335 - (int)TimeSinceLastCall.TotalMilliseconds);
+			}
+
+			HttpResponseMessage Response = await Client.SendAsync(Request);
+
+			LastCallToAPI = DateTime.UtcNow.ToLocalTime();
+
+			if (!Response.IsSuccessStatusCode)
+			{
+				await Message.WriteAsync("KeyCDNAPICycle.RetrieveSingle", $"Ошибка при выполнении запроса: StatusCode = {Response.StatusCode.ToString()}. RequestString = {RequestString}.");
+				return;
+			}
+
+			string Content = await Response.Content.ReadAsStringAsync();
+
+			var KeyCDNAPIResponse = new KeyCDNAPIResponse();
+			KeyCDNAPIResponse.Address = Address;
+			KeyCDNAPIResponse.Response = Content;
+			dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Added;
+
+			await dbContext.SaveChangesAsync();
+
+			dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Detached;
+		}
+
+		private static async Task ParseCycle()
+		{
+			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
+			await Message.WriteAsync("KeyCDNAPICycle.ParseCycle", $"Начало парсинга: {TimeBegin}");
+
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				while (true)
+				{
+					var KeyCDNAPIResponse = await
+						(from ipv4keycdnapiresponse in dbContext.IPv4KeyCDNAPIResponses
+						 select ipv4keycdnapiresponse)
+						.FirstOrDefaultAsync();
+
+					if (KeyCDNAPIResponse == null)
+					{
+						Thread.Sleep(333);
+						continue;
+					}
+
+					dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Detached;
+
+					await ParseSingle(dbContext, KeyCDNAPIResponse);
+
+					dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Deleted;
+
+					await dbContext.SaveChangesAsync();
+
+					dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Detached;
 				}
 			}
 		}
@@ -125,41 +288,9 @@ namespace GeoIP.Classes.IPv4
 			public data_ data { get; set; }
 		}
 
-		/* Время последнего обращения к API KeyCDN
-		 * В документации указано не более 3 запросов в секунду
-		*/
-		private static DateTime LastCallToAPI = DateTime.MinValue;
-
-		private static async Task RetrieveAPISingle(ApplicationDbContext dbContext, UInt32 Address)
+		private static async Task ParseSingle(ApplicationDbContext dbContext, KeyCDNAPIResponse KeyCDNAPIResponse)
 		{
-			string AddressAsString = IPv4.Address.ToString(Address);
-
-			string RequestString = "https://tools.keycdn.com/geo.json?host=" + AddressAsString;
-
-			HttpRequestMessage Request = new HttpRequestMessage(HttpMethod.Get, RequestString);
-			Request.Headers.Add("Accept", "application/json");
-			Request.Headers.Add("User-Agent", "HttpClient");
-
-			HttpClient Client = new HttpClient();
-
-			// Не больше 3 запросов в секунду
-			TimeSpan TimeSinceLastCall = DateTime.UtcNow.ToLocalTime() - LastCallToAPI;
-			if (TimeSinceLastCall.TotalMilliseconds < 334)
-			{
-				Thread.Sleep(335 - (int)TimeSinceLastCall.TotalMilliseconds);
-			}
-
-			HttpResponseMessage Response = await Client.SendAsync(Request);
-
-			LastCallToAPI = DateTime.UtcNow.ToLocalTime();
-
-			if (!Response.IsSuccessStatusCode)
-			{
-				await Message.WriteAsync("KeyCDN.RetrieveAPISingle", $"Ошибка при выполнении запроса: StatusCode = {Response.StatusCode.ToString()}. RequestString = {RequestString}.");
-				return;
-			}
-
-			APIResponse Result = await Response.Content.ReadAsAsync<APIResponse>();
+			APIResponse Result = JsonConvert.DeserializeObject<APIResponse>(KeyCDNAPIResponse.Response);
 
 			if (Result.status == null)
 			{
@@ -186,6 +317,8 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
+			string AddressAsString = Address.ToString(KeyCDNAPIResponse.Address);
+
 			if (Result.data.geo.ip != AddressAsString)
 			{
 				return;
@@ -193,7 +326,7 @@ namespace GeoIP.Classes.IPv4
 
 			var IPv4Information = await
 				(from ipv4information in dbContext.IPv4Informations
-				 where ipv4information.Address == Address &&
+				 where ipv4information.Address == KeyCDNAPIResponse.Address &&
 					   ipv4information.Source == Source.KeyCDN
 				 select ipv4information)
 				.FirstOrDefaultAsync();
@@ -201,7 +334,7 @@ namespace GeoIP.Classes.IPv4
 			if (IPv4Information == null)
 			{
 				IPv4Information = new Information();
-				IPv4Information.Address = Address;
+				IPv4Information.Address = KeyCDNAPIResponse.Address;
 				IPv4Information.Source = Source.KeyCDN;
 				dbContext.Entry(IPv4Information).State = EntityState.Added;
 			}
