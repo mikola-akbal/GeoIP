@@ -79,6 +79,7 @@ namespace GeoIP.Models
 
 		public DbSet<IPv4.Response.IPInfoWebResponse> IPv4IPInfoWebResponses { get; set; }
 		public DbSet<IPv4.Response.KeyCDNWebResponse> IPv4KeyCDNWebResponses { get; set; }
+		public DbSet<IPv4.Response.KeyCDNAPIResponse> IPv4KeyCDNAPIResponses { get; set; }
 
 
 
@@ -146,6 +147,8 @@ namespace GeoIP.Models
 			modelBuilder.ApplyConfiguration(new IPv4.Response.IPInfoWebResponseConfiguration());
 
 			modelBuilder.ApplyConfiguration(new IPv4.Response.KeyCDNWebResponseConfiguration());
+
+			modelBuilder.ApplyConfiguration(new IPv4.Response.KeyCDNAPIResponseConfiguration());
 		}
 	}
 }
