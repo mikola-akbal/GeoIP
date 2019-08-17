@@ -1,4 +1,5 @@
-﻿using GeoIP.Models;
+﻿using GeoIP.Classes.IPv4;
+using GeoIP.Models;
 using GeoIP.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -45,6 +46,9 @@ namespace GeoIP
 			services.AddHostedService<BackgroundServices>();
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
+
+			IPInfoWebCycle.Run();
+			KeyCDNWebCycle.Run();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

@@ -16,6 +16,8 @@ namespace GeoIP.Classes.IPv4
 {
 	public static class IPInfoWebCycle
 	{
+		private static Timer Timer;
+
 		// Число получающих потоков и их мьютексы
 		private const UInt64 RetrieveCount = 11;
 		private static Mutex[] RetrieveMutexes = null;
@@ -24,7 +26,7 @@ namespace GeoIP.Classes.IPv4
 		private const UInt64 ParseCount = 20;
 		private static Mutex[] ParseMutexes = null;
 
-		public static void Initialize()
+		private static void CreateMutexes()
 		{
 			RetrieveMutexes = new Mutex[RetrieveCount];
 			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
@@ -39,8 +41,16 @@ namespace GeoIP.Classes.IPv4
 			}
 		}
 
-		public static void Alive()
+		public static void Run()
 		{
+			CreateMutexes();
+			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+		}
+
+		private static void Alive(object State)
+		{
+			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
+
 			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
 			{
 				if (RetrieveMutexes[Index].WaitOne(0))

@@ -12,8 +12,6 @@ namespace GeoIP.Services
 
 		/* Флаги, которыми включай и выключай получение сведений в циклах
 		*/
-		private bool IPInfoWebCycleEnabled = true;
-		private bool KeyCDNWebCycleEnabled = true;
 		private bool KeyCDNAPICycleEnabled = true;
 
 
@@ -30,9 +28,6 @@ namespace GeoIP.Services
 
 		public Task StartAsync(CancellationToken cancellationToken)
 		{
-			Classes.IPv4.IPInfoWebCycle.Initialize();
-			Classes.IPv4.KeyCDNWebCycle.Initialize();
-
 			Timer = new Timer(Alive, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
 			return Task.CompletedTask;
 		}
@@ -82,16 +77,6 @@ namespace GeoIP.Services
 		private void Alive(object state)
 		{
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
-
-			if (IPInfoWebCycleEnabled)
-			{
-				Classes.IPv4.IPInfoWebCycle.Alive();
-			}
-
-			if (KeyCDNWebCycleEnabled)
-			{
-				Classes.IPv4.KeyCDNWebCycle.Alive();
-			}
 
 			if (KeyCDNAPICycleEnabled)
 			{
