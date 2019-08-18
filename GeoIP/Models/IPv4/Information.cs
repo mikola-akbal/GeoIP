@@ -194,10 +194,7 @@ namespace GeoIP.Models.IPv4
 			ISP = ISPEntry;
 
 			/* Здесь сохранение не делаем - это делает вызывающий код
-			 * Если сделать здесь, то во первых, изменение чужого контекста
-			 * с исключением DbUpdateConcurrencyException. (dbContext
-			 * нужно передавать параметром).
-			 * Во-вторых, избыточность - сохранение делаецца и так вызывающим кодом.
+			 * Если сделать здесь, то избыточность - сохранение делаецца и так вызывающим кодом.
 			 * 
 			 * Все объекты принадлежат одному контексту и сохраняюцца одним вызовом
 			*/
@@ -507,6 +504,61 @@ namespace GeoIP.Models.IPv4
 			}
 
 			TimeZone = TimeZoneEntry;
+		}
+
+		public void Detach(ApplicationDbContext dbContext)
+		{
+			if (ISP != null)
+			{
+				dbContext.Entry(ISP).State = EntityState.Detached;
+			}
+
+			if (ContinentCode != null)
+			{
+				dbContext.Entry(ContinentCode).State = EntityState.Detached;
+			}
+
+			if (ContinentName != null)
+			{
+				dbContext.Entry(ContinentName).State = EntityState.Detached;
+			}
+
+			if (CountryCode != null)
+			{
+				dbContext.Entry(CountryCode).State = EntityState.Detached;
+			}
+
+			if (CountryName != null)
+			{
+				dbContext.Entry(CountryName).State = EntityState.Detached;
+			}
+
+			if (RegionCode != null)
+			{
+				dbContext.Entry(RegionCode).State = EntityState.Detached;
+			}
+
+			if (RegionName != null)
+			{
+				dbContext.Entry(RegionName).State = EntityState.Detached;
+			}
+
+			if (City != null)
+			{
+				dbContext.Entry(City).State = EntityState.Detached;
+			}
+
+			if (PostalCode != null)
+			{
+				dbContext.Entry(PostalCode).State = EntityState.Detached;
+			}
+
+			if (TimeZone != null)
+			{
+				dbContext.Entry(TimeZone).State = EntityState.Detached;
+			}
+
+			dbContext.Entry(this).State = EntityState.Detached;
 		}
 
 		// 212.69.15.0

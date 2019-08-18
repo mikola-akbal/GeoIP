@@ -401,7 +401,7 @@ namespace GeoIP.Classes.IPv4
 
 			await dbContext.SaveChangesAsync();
 
-			dbContext.Entry(IPv4Information).State = EntityState.Detached;
+			IPv4Information.Detach(dbContext);
 		}
 	}
 }
