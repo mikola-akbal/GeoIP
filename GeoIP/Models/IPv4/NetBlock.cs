@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Threading.Tasks;
 
 namespace GeoIP.Models.IPv4
@@ -150,12 +151,16 @@ namespace GeoIP.Models.IPv4
 			return (Capacity() - RetrievedCount);
 		}
 
+		[NotMapped]
+		[ThreadStatic]
+		private static Random Random = null;
+
 		/* Если Source указан, возвращает случайный адрес, для которого ещё не получены сведения из указанного источника
 		 * Если Source НЕ указан, возвращает случайный адрес, для которого ещё не получены сведения из любого источника
 		 * Возвращает null, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
 		 * Intel Byte Order
 		*/
-		public async Task<UInt32?> GetRandomNotRetrievedAsync(Source? Source = null)
+		public async Task<UInt32?> GetRandomNotRetrievedAsync(ApplicationDbContext dbContext, Source? Source = null)
 		{
 			UInt32 LessAddress_ = LessAddress();
 			UInt32 GreaterAddress_ = GreaterAddress();
@@ -172,27 +177,26 @@ namespace GeoIP.Models.IPv4
 				Query += $" GROUP BY Address";
 			}
 
-			List<Int32Value> Int32Values;
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
-			{
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
-				Int32Values = await dbContext.Int32Value.FromSql(Query).ToListAsync();
+			List<Int32Value> Int32Values = await dbContext.Int32Value.FromSql(Query).ToListAsync();
 #pragma warning restore EF1000 // Possible SQL injection vulnerability.
-			}
 
-			int capacity = (int)Capacity();
+			int Capacity_ = (int)Capacity();
 
-			if (Int32Values.Count >= capacity)
+			if (Int32Values.Count >= Capacity_)
 			{
 				return null;
 			}
 
-			Random Random = new Random((int)DateTime.UtcNow.Ticks);
-
-			int RandomOffset = (int)(capacity * Random.NextDouble());
-			if (RandomOffset == capacity)
+			if (Random == null)
 			{
-				RandomOffset = capacity - 1;
+				Random = new Random((int)DateTime.UtcNow.Ticks);
+			}
+
+			int RandomOffset = (int)(Capacity_ * Random.NextDouble());
+			if (RandomOffset == Capacity_)
+			{
+				RandomOffset = Capacity_ - 1;
 			}
 
 			UInt32 Address = LessAddress_ + (UInt32)RandomOffset;
@@ -243,7 +247,10 @@ namespace GeoIP.Models.IPv4
 			UInt32 LessAddress_ = LessAddress();
 			UInt32 Capacity_ = (UInt32)Capacity();
 
-			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+			if (Random == null)
+			{
+				Random = new Random((int)DateTime.UtcNow.Ticks);
+			}
 
 			for (UInt32 Index = 0; Index < 5; Index++)
 			{
@@ -331,7 +338,10 @@ WHERE Indexes.index_id = 1 AND Objects.is_ms_shipped = 0 AND Objects.name = 'IPv
 				return null;
 			}
 
-			Random Random = new Random((int)DateTime.UtcNow.Ticks);
+			if (Random == null)
+			{
+				Random = new Random((int)DateTime.UtcNow.Ticks);
+			}
 
 			int RandomSkip = (int)(Count * Random.NextDouble());
 			if (RandomSkip == Count)
