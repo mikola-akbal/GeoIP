@@ -54,7 +54,7 @@ namespace GeoIP.Models
 			UInt64 StackIndex = 0;
 			while (CurrentException != null)
 			{
-				Message.Write(Author, $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception. StackIndex {StackIndex}. Type = {Exception.GetType().Name}. Message = \"{Exception.Message}\".");
+				Message.Write(Author, $"Thread {Thread.CurrentThread.ManagedThreadId}. Exception.\r\nStackIndex {StackIndex}.\r\nType = {Exception.GetType().Name}.\r\nMessage = \"{Exception.Message}\".\r\nStackTrace = \"{Exception.StackTrace}\".");
 
 				CurrentException = CurrentException.InnerException;
 				StackIndex++;

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace GeoIP.Models.IPv4
@@ -151,9 +152,12 @@ namespace GeoIP.Models.IPv4
 			return (Capacity() - RetrievedCount);
 		}
 
+		/* Потоко-статический член нужно оставлять неинициализированным
+		 * Иначе какие-то баги
+		*/
 		[NotMapped]
 		[ThreadStatic]
-		private static Random Random = null;
+		private static Random Random;
 
 		/* Если Source указан, возвращает случайный адрес, для которого ещё не получены сведения из указанного источника
 		 * Если Source НЕ указан, возвращает случайный адрес, для которого ещё не получены сведения из любого источника
