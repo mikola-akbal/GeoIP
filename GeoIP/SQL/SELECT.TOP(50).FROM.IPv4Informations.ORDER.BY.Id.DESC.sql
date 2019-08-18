@@ -1,0 +1,5 @@
+USE GeoIP;
+GO
+
+SELECT TOP(50) * FROM IPv4Informations
+ORDER BY Id DESC

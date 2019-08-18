@@ -25,7 +25,7 @@ document.getElementsByTagName('head')[0].appendChild(script);
  * 
  * Позволяет 100 запросов
  * 2019.08.17 13:31
- * 
+ * 2019.08.19 13:37
 */
 
 
