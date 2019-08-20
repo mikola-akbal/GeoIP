@@ -155,43 +155,57 @@ namespace GeoIP.Classes.IPv4
 
 		private static async Task RetrieveCycle()
 		{
-			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
-
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			try
 			{
-				while (true)
+				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
+				await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
+
+				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
-					NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
-					if (NetBlock == null)
+					while (true)
 					{
-						await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
-						continue;
-					}
-
-					/* Постоянные запросы к БД перегружают SQL сервер
-					 * Поэтому не запрашиваем количество НЕполученных,
-					 * а просто получаем какое-то постоянное количество
-					 * адресов для каждого случайного нетблока.
-					*/
-
-					for (UInt64 Index = 0; Index < 10; Index++)
-					{
-						/* Для более полного покрытия пространства адресов,
-						 * будем выбирать случайные адреса, по которым не получены сведения
-						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
-						 * уже полученные сведения сведениями из других источников,
-						 * верни в вызов этой функции параметр Source.IPInfo.
-						*/
-						UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
-						if (Address == null)
+						NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
+						if (NetBlock == null)
 						{
-							break;
+							await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
+							continue;
 						}
 
-						await RetrieveSingle(dbContext, (UInt32)Address);
+						/* Постоянные запросы к БД перегружают SQL сервер
+						 * Поэтому не запрашиваем количество НЕполученных,
+						 * а просто получаем какое-то постоянное количество
+						 * адресов для каждого случайного нетблока.
+						*/
+
+						for (UInt64 Index = 0; Index < 10; Index++)
+						{
+							/* Для более полного покрытия пространства адресов,
+							 * будем выбирать случайные адреса, по которым не получены сведения
+							 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+							 * уже полученные сведения сведениями из других источников,
+							 * верни в вызов этой функции параметр Source.IPInfo.
+							*/
+							UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
+							if (Address == null)
+							{
+								break;
+							}
+
+							await RetrieveSingle(dbContext, (UInt32)Address);
+						}
 					}
 				}
+			}
+			catch (DbUpdateException DbUpdateException)
+			{
+				Message.WriteDbUpdateException("IPInfoWebCycle.RetrieveCycle", DbUpdateException);
+				Message.WriteException("IPInfoWebCycle.RetrieveCycle", DbUpdateException);
+				throw new Exception("DbUpdateException in IPInfoWebCycle.RetrieveCycle", DbUpdateException);
+			}
+			catch (Exception Exception)
+			{
+				Message.WriteException("IPInfoWebCycle.RetrieveCycle", Exception);
+				throw new Exception("Exception in IPInfoWebCycle.RetrieveCycle", Exception);
 			}
 		}
 
@@ -220,7 +234,19 @@ namespace GeoIP.Classes.IPv4
 			 * чтобы было неудобно, чтобы использовали платную версию. 
 			*/
 
-			HttpResponseMessage Response = await Client.SendAsync(Request);
+			HttpResponseMessage Response = null;
+			try
+			{
+				Response = await Client.SendAsync(Request);
+			}
+			/* HTTP ошибки не то, чтобы постоянно, но время от времени происходят
+			 * Ошибки SSL, например
+			 * Просто пропускаем
+			*/
+			catch (HttpRequestException)
+			{
+				return;
+			}
 
 			if (!Response.IsSuccessStatusCode)
 			{
@@ -251,35 +277,49 @@ namespace GeoIP.Classes.IPv4
 
 		private static async Task ParseCycle(UInt64 Index)
 		{
-			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("IPInfoWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
-
-			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			try
 			{
-				while (true)
+				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
+				await Message.WriteAsync("IPInfoWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
+
+				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
-					var IPInfoWebResponse = await
-						(from ipv4ipinfowebresponse in dbContext.IPv4IPInfoWebResponses
-						 where ipv4ipinfowebresponse.Id % (Int64)ParseCount == (Int64)Index
-						 select ipv4ipinfowebresponse)
-						.FirstOrDefaultAsync();
-
-					if (IPInfoWebResponse == null)
+					while (true)
 					{
-						Thread.Sleep(250);
-						continue;
+						var IPInfoWebResponse = await
+							(from ipv4ipinfowebresponse in dbContext.IPv4IPInfoWebResponses
+							 where ipv4ipinfowebresponse.Id % (Int64)ParseCount == (Int64)Index
+							 select ipv4ipinfowebresponse)
+							.FirstOrDefaultAsync();
+
+						if (IPInfoWebResponse == null)
+						{
+							Thread.Sleep(250);
+							continue;
+						}
+
+						dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
+
+						await ParseSingle(dbContext, IPInfoWebResponse);
+
+						dbContext.Entry(IPInfoWebResponse).State = EntityState.Deleted;
+
+						await dbContext.SaveChangesAsync();
+
+						dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
 					}
-
-					dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
-
-					await ParseSingle(dbContext, IPInfoWebResponse);
-
-					dbContext.Entry(IPInfoWebResponse).State = EntityState.Deleted;
-
-					await dbContext.SaveChangesAsync();
-
-					dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
 				}
+			}
+			catch (DbUpdateException DbUpdateException)
+			{
+				Message.WriteDbUpdateException("IPInfoWebCycle.ParseCycle", DbUpdateException);
+				Message.WriteException("IPInfoWebCycle.ParseCycle", DbUpdateException);
+				throw new Exception("DbUpdateException in IPInfoWebCycle.ParseCycle", DbUpdateException);
+			}
+			catch (Exception Exception)
+			{
+				Message.WriteException("IPInfoWebCycle.ParseCycle", Exception);
+				throw new Exception("Exception in IPInfoWebCycle.ParseCycle", Exception);
 			}
 		}
 
@@ -605,7 +645,36 @@ namespace GeoIP.Classes.IPv4
 
 			IPv4Information.RetrieveTime = DateTime.UtcNow.ToLocalTime();
 
-			await dbContext.SaveChangesAsync();
+			try
+			{
+				await dbContext.SaveChangesAsync();
+			}
+			catch (DbUpdateException DbUpdateException)
+			{
+				/* Поскольку потоков много и работают они параллельно,
+				 * случаецца, что они одновременно обрабатывают один и тот же адрес.
+				 * Эту ошибку пропускаем спокойно.
+				*/
+				bool Acceptable_AK_IPv4Informations_Address_Source_Violation = false;
+
+				if (DbUpdateException.InnerException != null)
+				{
+					if (DbUpdateException.InnerException.Message != null)
+					{
+						if (DbUpdateException.InnerException.Message.IndexOf("Violation of UNIQUE KEY constraint 'AK_IPv4Informations_Address_Source'") >= 0)
+						{
+							Acceptable_AK_IPv4Informations_Address_Source_Violation = true;
+						}
+					}
+				}
+
+				if (!Acceptable_AK_IPv4Informations_Address_Source_Violation)
+				{
+					Message.WriteDbUpdateException("IPInfoWebCycle.ParseSingle", DbUpdateException);
+					Message.WriteException("IPInfoWebCycle.ParseSingle", DbUpdateException);
+					throw new Exception("DbUpdateException in IPInfoWebCycle.ParseSingle", DbUpdateException);
+				}
+			}
 
 			IPv4Information.Detach(dbContext);
 		}
