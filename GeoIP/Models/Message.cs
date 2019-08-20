@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -59,6 +60,25 @@ namespace GeoIP.Models
 				CurrentException = CurrentException.InnerException;
 				StackIndex++;
 			}
+		}
+
+		public static void WriteDbUpdateException(string Author, DbUpdateException DbUpdateException)
+		{
+			string message = $"Thread {Thread.CurrentThread.ManagedThreadId}. DbUpdateException.\r\nEntries.Count = {DbUpdateException.Entries.Count}";
+
+			if (DbUpdateException.Entries.Count > 0)
+			{
+				message += $"\r\nEntries:\r\n";
+
+				UInt32 Index = 0;
+				foreach (var Entry in DbUpdateException.Entries)
+				{
+					message += $"Entry {Index}. Type = {Entry.Entity.GetType().Name}.";
+					Index++;
+				}
+			}
+
+			Message.Write(Author, message);
 		}
 	}
 
