@@ -352,25 +352,78 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 			return (UInt64)CountBig.Count;
 		}
 
+		/* Для ускорения выбора случайного нетблока - чтобы не использовать OFFSET
+		 * Сохраняем здесь минимальный и максимальный Id,
+		 * а выборку делаем по условию TOP(1) WHERE Id > RandomId
+		*/
+		[NotMapped]
+		private static Int64? MinimalId = null;
+		[NotMapped]
+		private static Int64? MaximalId = null;
+
+		private static async Task RetrieveMinimalAndMaximalId(ApplicationDbContext dbContext)
+		{
+			// Transact-SQL
+			string Query = $"SELECT TOP(1) Id AS Value FROM IPv4NetBlocks ORDER BY Id ASC";
+
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+			Int64Value Int64Value = await dbContext.Int64Value.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+
+			if (Int64Value == null)
+			{
+				await Message.WriteAsync("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null");
+				return;
+			}
+
+			MinimalId = Int64Value.Value;
+
+			// Transact-SQL
+			Query = $"SELECT TOP(1) Id AS Value FROM IPv4NetBlocks ORDER BY Id DESC";
+
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+			Int64Value = await dbContext.Int64Value.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+
+			if (Int64Value == null)
+			{
+				await Message.WriteAsync("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null (2)");
+				return;
+			}
+
+			MaximalId = Int64Value.Value;
+		}
+
 		/* Возвращает случайный NetBlock
 		*/
 		public static async Task<NetBlock> GetRandomAsync(ApplicationDbContext dbContext, bool Detach = true)
 		{
-			int Count = (int)await GetCountAsync();
-			if (Count < 1)
+			if (MinimalId == null || MaximalId == null)
 			{
-				await Message.WriteAsync("IPv4.NetBlock.GetRandomAsync", "NetBlock Count < 1");
-				return null;
+				await RetrieveMinimalAndMaximalId(dbContext);
+
+				if (MinimalId == null || MaximalId == null)
+				{
+					await Message.WriteAsync("IPv4.NetBlock.GetRandomAsync()", "MinimalId == null || MaximalId == null");
+					return null;
+				}
 			}
 
-			int RandomSkip = (int)(Count * Classes.Random.NextDouble());
-			if (RandomSkip == Count)
+			Int64 IdRange = (Int64)MaximalId - (Int64)MinimalId;
+
+			Int64 RandomOffset = (Int64)(IdRange * Classes.Random.NextDouble());
+			if (RandomOffset == IdRange)
 			{
-				RandomSkip = Count - 1;
+				if (IdRange > 0)
+				{
+					RandomOffset = IdRange - 1;
+				}
 			}
+
+			Int64 RandomId = (Int64)MinimalId + RandomOffset;
 
 			// Transact-SQL
-			string Query = $"SELECT * FROM IPv4NetBlocks ORDER BY Id OFFSET {RandomSkip} ROWS FETCH NEXT 1 ROWS ONLY";
+			string Query = $"SELECT TOP(1) * FROM IPv4NetBlocks WHERE Id >= {RandomId}";
 
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
 			NetBlock NetBlock = await dbContext.IPv4NetBlocks.FromSql(Query).FirstOrDefaultAsync();

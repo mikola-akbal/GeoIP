@@ -87,6 +87,7 @@ namespace GeoIP.Models
 
 
 		public DbQuery<CountBig> CountBig { get; set; }
+		public DbQuery<Int64Value> Int64Value { get; set; }
 		public DbQuery<Int32Value> Int32Value { get; set; }
 
 

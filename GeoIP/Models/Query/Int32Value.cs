@@ -3,7 +3,7 @@
 namespace GeoIP.Models.Query
 {
 	/* Для выборки из базы значений с SQL-типом INT,
-	 * в частности адресов IPv4
+	 * в частности, адресов IPv4
 	*/
 	public class Int32Value
 	{
