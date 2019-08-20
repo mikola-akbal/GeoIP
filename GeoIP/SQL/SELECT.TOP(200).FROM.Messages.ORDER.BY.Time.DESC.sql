@@ -1,5 +1,5 @@
 USE GeoIP;
 GO
 
-SELECT TOP(50) * FROM Messages
+SELECT TOP(200) * FROM Messages
 ORDER BY Time DESC
