@@ -219,8 +219,6 @@ namespace GeoIP.Classes.IPv4
 			Request.Headers.Add("Accept", "text/html");
 			Request.Headers.Add("User-Agent", "HttpClient");
 
-			HttpClient Client = new HttpClient();
-
 			/* При опросе в цикле через 8 или 12 результатов (две пробы) возвращает InternalServerError
 			 * Вероятно, ограничение на частоту для роботов
 			 * 
@@ -237,7 +235,7 @@ namespace GeoIP.Classes.IPv4
 			HttpResponseMessage Response = null;
 			try
 			{
-				Response = await Client.SendAsync(Request);
+				Response = await HttpClient.SendAsync(Request);
 			}
 			/* HTTP ошибки не то, чтобы постоянно, но время от времени происходят
 			 * Ошибки SSL, например

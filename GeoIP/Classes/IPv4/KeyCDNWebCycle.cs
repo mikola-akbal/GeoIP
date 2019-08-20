@@ -220,12 +220,10 @@ namespace GeoIP.Classes.IPv4
 			Request.Headers.Add("Accept", "text/html");
 			Request.Headers.Add("User-Agent", "HttpClient");
 
-			HttpClient Client = new HttpClient();
-
 			HttpResponseMessage Response = null;
 			try
 			{
-				Response = await Client.SendAsync(Request);
+				Response = await HttpClient.SendAsync(Request);
 			}
 			/* HTTP ошибки не то, чтобы постоянно, но время от времени происходят
 			 * Ошибки SSL, например

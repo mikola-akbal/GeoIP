@@ -188,8 +188,6 @@ namespace GeoIP.Classes.IPv4
 			Request.Headers.Add("Accept", "application/json");
 			Request.Headers.Add("User-Agent", "HttpClient");
 
-			HttpClient Client = new HttpClient();
-
 			// Не больше 3 запросов в секунду
 			TimeSpan TimeSinceLastCall = DateTime.UtcNow.ToLocalTime() - LastCallToAPI;
 			if (TimeSinceLastCall.TotalMilliseconds < 334)
@@ -200,7 +198,7 @@ namespace GeoIP.Classes.IPv4
 			HttpResponseMessage Response = null;
 			try
 			{
-				Response = await Client.SendAsync(Request);
+				Response = await HttpClient.SendAsync(Request);
 			}
 			/* HTTP ошибки не то, чтобы постоянно, но время от времени происходят
 			 * Ошибки SSL, например
