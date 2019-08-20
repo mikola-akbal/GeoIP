@@ -151,13 +151,6 @@ namespace GeoIP.Models.IPv4
 			return (Capacity() - RetrievedCount);
 		}
 
-		/* Потоко-статический член нужно оставлять неинициализированным
-		 * Иначе какие-то баги
-		*/
-		[NotMapped]
-		[ThreadStatic]
-		private static Random Random;
-
 		/* Если Source указан, возвращает случайный адрес, для которого ещё не получены сведения из указанного источника
 		 * Если Source НЕ указан, возвращает случайный адрес, для которого ещё не получены сведения из любого источника
 		 * Возвращает null, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
@@ -191,12 +184,7 @@ namespace GeoIP.Models.IPv4
 				return null;
 			}
 
-			if (Random == null)
-			{
-				Random = new Random((int)DateTime.UtcNow.Ticks);
-			}
-
-			int RandomOffset = (int)(Capacity_ * Random.NextDouble());
+			int RandomOffset = (int)(Capacity_ * Classes.Random.NextDouble());
 			if (RandomOffset == Capacity_)
 			{
 				RandomOffset = Capacity_ - 1;
@@ -249,17 +237,12 @@ namespace GeoIP.Models.IPv4
 			UInt32 LessAddress_ = LessAddress();
 			UInt32 Capacity_ = (UInt32)Capacity();
 
-			if (Random == null)
-			{
-				Random = new Random((int)DateTime.UtcNow.Ticks);
-			}
-
 			const UInt32 RandomAddressesNominalCount = 5;
 			List<UInt32> RandomAddresses = new List<UInt32>();
 
 			for (UInt32 Index = 0; Index < RandomAddressesNominalCount; Index++)
 			{
-				UInt32 RandomOffset = (UInt32)(Capacity_ * Random.NextDouble());
+				UInt32 RandomOffset = (UInt32)(Capacity_ * Classes.Random.NextDouble());
 				if (RandomOffset == Capacity_)
 				{
 					RandomOffset = Capacity_ - 1;
@@ -380,12 +363,7 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 				return null;
 			}
 
-			if (Random == null)
-			{
-				Random = new Random((int)DateTime.UtcNow.Ticks);
-			}
-
-			int RandomSkip = (int)(Count * Random.NextDouble());
+			int RandomSkip = (int)(Count * Classes.Random.NextDouble());
 			if (RandomSkip == Count)
 			{
 				RandomSkip = Count - 1;
