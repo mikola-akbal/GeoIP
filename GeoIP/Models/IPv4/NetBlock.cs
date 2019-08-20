@@ -205,7 +205,7 @@ namespace GeoIP.Models.IPv4
 				bool Contains = false;
 				foreach (Int32Value Int32Value in Int32Values)
 				{
-					if (Int32Value.Value == (Int32)Address)
+					if ((UInt32)Int32Value.Value == Address)
 					{
 						Contains = true;
 						break;
@@ -224,93 +224,6 @@ namespace GeoIP.Models.IPv4
 					Address = LessAddress_;
 				}
 			}
-		}
-
-		/* "Лёгкий" вариант функции GetRandomNotRetrieveAsync()
-		 * Вместо "тяжёлой" выборки всех уже полученных адресов,
-		 * делает "лёгкое" угадывание - выбирает несколько случайных адресов
-		 * и смотрит получены ли они. Если найден неполученный - возвращает этот адрес.
-		 * Если угадать не удалось, возвращает null.
-		*/
-		public async Task<UInt32?> GetRandomNotRetrievedLightAsync(ApplicationDbContext dbContext, Source? Source = null)
-		{
-			UInt32 LessAddress_ = LessAddress();
-			UInt32 Capacity_ = (UInt32)Capacity();
-
-			const UInt32 RandomAddressesNominalCount = 5;
-			List<UInt32> RandomAddresses = new List<UInt32>();
-
-			for (UInt32 Index = 0; Index < RandomAddressesNominalCount; Index++)
-			{
-				UInt32 RandomOffset = (UInt32)(Capacity_ * Classes.Random.NextDouble());
-				if (RandomOffset == Capacity_)
-				{
-					RandomOffset = Capacity_ - 1;
-				}
-
-				UInt32 RandomAddress = LessAddress_ + RandomOffset;
-				// Только уникальные
-				if (!RandomAddresses.Contains(RandomAddress))
-				{
-					RandomAddresses.Add(RandomAddress);
-				}
-			}
-
-			if (RandomAddresses.Count == 0)
-			{
-				await Message.WriteAsync("IPv4.NetBlock.GetRandomNotRetrievedLightAsync()", $"RandomAddresses.Count == 0. (!) Фигня какая-то, нет адресов, которые нужно смотреть.");
-				return null;
-			}
-
-			// Transact-SQL
-			string Query = "SELECT Address AS Value FROM IPv4Informations WHERE ((1 = 0)";
-
-			foreach (UInt32 RandomAddress in RandomAddresses)
-			{
-				Query += $" OR Address = {(Int32)RandomAddress}";
-			}
-
-			Query += ")";
-
-			if (Source != null)
-			{
-				Query += $" AND Source = {(Byte)Source}";
-			}
-			else
-			{
-				Query += $" GROUP BY Address";
-			}
-
-#pragma warning disable EF1000 // Possible SQL injection vulnerability.
-			List<Int32Value> Int32Values = await dbContext.Int32Value.FromSql(Query).ToListAsync();
-#pragma warning restore EF1000 // Possible SQL injection vulnerability.
-
-			// Все есть
-			if (Int32Values.Count >= RandomAddresses.Count)
-			{
-				return null;
-			}
-
-			foreach (UInt32 RandomAddress in RandomAddresses)
-			{
-				bool Contains = false;
-				foreach (Int32Value Int32Value in Int32Values)
-				{
-					if ((UInt32)Int32Value.Value == RandomAddress)
-					{
-						Contains = true;
-						break;
-					}
-				}
-
-				if (!Contains)
-				{
-					return RandomAddress;
-				}
-			}
-
-			// Сюда, по идее, управление не доходит
-			return null;
 		}
 
 		/* Если ASN указан, возвращает количество нетблоков, принадлежащих этому ASN
