@@ -4,6 +4,7 @@ using GeoIP.Classes;
 using GeoIP.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Cors;
+using System.Collections.Generic;
 
 namespace GeoIP.Controllers
 {
@@ -32,13 +33,15 @@ namespace GeoIP.Controllers
 				 * уже полученные сведения сведениями из других источников,
 				 * верни в вызов этой функции параметр Source.IPStack.
 				*/
-				UInt32? Address = await IPv4NetBlock.GetRandomNotRetrievedLightAsync(dbContext, Source.IPStack);
-				if (Address == null)
+				List<UInt32> Addresses = await IPv4NetBlock.GetRandomNotRetrievedAsync(dbContext, 1, Source.IPStack);
+				if (Addresses.Count > 0)
 				{
-					return null;
+					List<UInt32>.Enumerator Enumerator = Addresses.GetEnumerator();
+					Enumerator.MoveNext();
+					return Classes.IPv4.Address.ToString(Enumerator.Current);
 				}
 
-				return Classes.IPv4.Address.ToString((UInt32)Address);
+				return null;
 			}
 		}
 

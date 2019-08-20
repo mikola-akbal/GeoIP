@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
@@ -175,22 +176,19 @@ namespace GeoIP.Classes.IPv4
 						 * а просто получаем какое-то постоянное количество
 						 * адресов для каждого случайного нетблока.
 						*/
+						const UInt32 Count = 10;
 
-						for (UInt64 Index = 0; Index < 10; Index++)
+						/* Для более полного покрытия пространства адресов,
+						 * будем выбирать случайные адреса, по которым не получены сведения
+						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+						 * уже полученные сведения сведениями из других источников,
+						 * верни в вызов этой функции параметр Source.KeyCDN.
+						*/
+						List<UInt32> Addresses = await NetBlock.GetRandomNotRetrievedAsync(dbContext, Count);
+
+						foreach (UInt32 Address in Addresses)
 						{
-							/* Для более полного покрытия пространства адресов,
-							 * будем выбирать случайные адреса, по которым не получены сведения
-							 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
-							 * уже полученные сведения сведениями из других источников,
-							 * верни в вызов этой функции параметр Source.IPInfo.
-							*/
-							UInt32? Address = await NetBlock.GetRandomNotRetrievedLightAsync(dbContext);
-							if (Address == null)
-							{
-								break;
-							}
-
-							await RetrieveSingle(dbContext, (UInt32)Address);
+							await RetrieveSingle(dbContext, Address);
 						}
 					}
 				}

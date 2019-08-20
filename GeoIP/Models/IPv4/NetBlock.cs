@@ -151,12 +151,12 @@ namespace GeoIP.Models.IPv4
 			return (Capacity() - RetrievedCount);
 		}
 
-		/* Если Source указан, возвращает случайный адрес, для которого ещё не получены сведения из указанного источника
-		 * Если Source НЕ указан, возвращает случайный адрес, для которого ещё не получены сведения из любого источника
-		 * Возвращает null, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
+		/* Если Source указан, возвращает список случайных адресов, для которых ещё не получены сведения из указанного источника
+		 * Если Source НЕ указан, возвращает список случайных адресов, для которых ещё не получены сведения из любого источника
+		 * Возвращает пустой список, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
 		 * Intel Byte Order
 		*/
-		public async Task<UInt32?> GetRandomNotRetrievedAsync(ApplicationDbContext dbContext, Source? Source = null)
+		public async Task<List<UInt32>> GetRandomNotRetrievedAsync(ApplicationDbContext dbContext, UInt32 Count, Source? Source = null)
 		{
 			UInt32 LessAddress_ = LessAddress();
 			UInt32 GreaterAddress_ = GreaterAddress();
@@ -177,53 +177,85 @@ namespace GeoIP.Models.IPv4
 			List<Int32Value> Int32Values = await dbContext.Int32Value.FromSql(Query).ToListAsync();
 #pragma warning restore EF1000 // Possible SQL injection vulnerability.
 
-			int Capacity_ = (int)Capacity();
+			List<UInt32> Result = new List<UInt32>();
 
-			if (Int32Values.Count >= Capacity_)
-			{
-				return null;
-			}
+			UInt32 Capacity_ = (UInt32)Capacity();
 
-			int RandomOffset = (int)(Capacity_ * Classes.Random.NextDouble());
-			if (RandomOffset == Capacity_)
-			{
-				RandomOffset = Capacity_ - 1;
-			}
-
-			UInt32 Address = LessAddress_ + (UInt32)RandomOffset;
-
-			/* В таблице требование уникальности пары {Address, Source}
-			 * и мы либо выбираем адреса с одинаковым Source в заданном дипазоне,
-			 * либо группируем их по адресу, т.е. адреса в этом списке уникальны.
-			 * Случай полного покрытия пространства адресов в этом нетблоке
-			 * отсеиваецца выше условием: if (Int32Values.Count >= capacity)
-			 * Т.е. этот цикл однозначно найдёт в этом списке отсуцтвующий адрес,
-			 * сделав не больше одного круга.
+			/* В таблице пара {Address, Source} уникальна
+			 * Делаем выборку либо с указанием Source либо с группировкой по Address
+			 * Т.е. адреса уникальны и их количество не может быть больше, чем Capacity_
+			 * Может быть равно, но не может быть больше
 			*/
-			while (true)
+			if ((UInt32)Int32Values.Count >= Capacity_)
 			{
-				bool Contains = false;
-				foreach (Int32Value Int32Value in Int32Values)
+				return Result;
+			}
+
+			UInt32 NotRetrievedCount = Capacity_ - (UInt32)Int32Values.Count;
+
+			// Либо указанное количество, либо остаток неполученных
+			UInt32 CountToRetrieve;
+			if (Count < NotRetrievedCount)
+			{
+				CountToRetrieve = Count;
+			}
+			else
+			{
+				CountToRetrieve = NotRetrievedCount;
+			}
+
+			/* Берём случайные НЕполученные адреса
+			*/
+			for (UInt32 Index = 0; Index < CountToRetrieve; Index++)
+			{
+				UInt32 RandomOffset = (UInt32)(Capacity_ * Classes.Random.NextDouble());
+				if (RandomOffset == Capacity_)
 				{
-					if ((UInt32)Int32Value.Value == Address)
+					RandomOffset = Capacity_ - 1;
+				}
+
+				UInt32 Address = LessAddress_ + RandomOffset;
+
+				/* Взяли случайный адрес, и теперь движемся от этого адреса вперёд
+				 * и смотрим занят ли он. Если не занят - добавляем в список Result
+				 * и добавляем в список Int32Values - чтобы следующая итерация это учитывала.
+				 * 
+				 * В списке Int32Values ТОЧНО ЕСТЬ CountToRetrieve свободных адресов.
+				 * Этот цикл находит эти адреса, делая не больше одного круга Address по Capacity_
+				*/
+				while (true)
+				{
+					bool Contains = false;
+					foreach (Int32Value Int32Value in Int32Values)
 					{
-						Contains = true;
+						if ((UInt32)Int32Value.Value == Address)
+						{
+							Contains = true;
+							break;
+						}
+					}
+
+					if (!Contains)
+					{
+						Result.Add(Address);
+
+						Int32Value AddInt32Value = new Int32Value();
+						AddInt32Value.Value = (Int32)Address;
+						Int32Values.Add(AddInt32Value);
+
 						break;
 					}
-				}
 
-				if (!Contains)
-				{
-					return Address;
-				}
+					Address++;
 
-				Address++;
-
-				if (Address > GreaterAddress_)
-				{
-					Address = LessAddress_;
+					if (Address > GreaterAddress_)
+					{
+						Address = LessAddress_;
+					}
 				}
 			}
+
+			return Result;
 		}
 
 		/* Если ASN указан, возвращает количество нетблоков, принадлежащих этому ASN
