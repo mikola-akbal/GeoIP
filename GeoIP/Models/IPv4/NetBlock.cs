@@ -37,7 +37,18 @@ namespace GeoIP.Models.IPv4
 
 		public DateTime RetrieveTime { get; set; }
 
+		/* Флаги, устанавливаемые у нетблоков,
+		 * для которых собраны все сведения из УКАЗАННОГО источника
+		*/
+		public bool IPInfoCompleted { get; set; }
+		public bool KeyCDNCompleted { get; set; }
+		public bool IPStackCompleted { get; set; }
 
+		/* Флаг, устанавливаемый у нетблоков,
+		 * для которых собраны все сведения из ЛЮБОГО источника
+		 * Т.е. по каждому адресу есть сведения из одного или нескольких источников
+		*/
+		public bool Completed { get; set; }
 
 
 
@@ -156,7 +167,7 @@ namespace GeoIP.Models.IPv4
 		 * Возвращает пустой список, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
 		 * Intel Byte Order
 		*/
-		public async Task<List<UInt32>> GetRandomNotRetrievedAsync(ApplicationDbContext dbContext, UInt32 Count, Source? Source = null)
+		public async Task<List<UInt32>> GetRandomNotRetrievedAddressesAsync(ApplicationDbContext dbContext, UInt32 Count, Source? Source = null)
 		{
 			UInt32 LessAddress_ = LessAddress();
 			UInt32 GreaterAddress_ = GreaterAddress();
@@ -341,7 +352,7 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 
 		/* Возвращает случайный NetBlock
 		*/
-		public static async Task<NetBlock> GetRandomAsync(ApplicationDbContext dbContext, bool Detach = true)
+		public static async Task<NetBlock> GetRandomNotCompletedNetBlockAsync(ApplicationDbContext dbContext, bool Detach = true)
 		{
 			if (MinimalId == null || MaximalId == null)
 			{

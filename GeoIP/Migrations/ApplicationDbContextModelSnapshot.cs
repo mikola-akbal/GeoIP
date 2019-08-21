@@ -287,8 +287,16 @@ namespace GeoIP.Migrations
                     b.Property<int>("Address")
                         .HasColumnType("INT");
 
+                    b.Property<bool>("Completed");
+
                     b.Property<string>("Description")
                         .HasColumnType("NVARCHAR(MAX)");
+
+                    b.Property<bool>("IPInfoCompleted");
+
+                    b.Property<bool>("IPStackCompleted");
+
+                    b.Property<bool>("KeyCDNCompleted");
 
                     b.Property<byte>("Mask");
 

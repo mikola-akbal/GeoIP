@@ -164,7 +164,7 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
-						NetBlock NetBlock = await NetBlock.GetRandomAsync(dbContext);
+						NetBlock NetBlock = await NetBlock.GetRandomNotCompletedNetBlockAsync(dbContext);
 						if (NetBlock == null)
 						{
 							await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
@@ -184,7 +184,7 @@ namespace GeoIP.Classes.IPv4
 						 * уже полученные сведения сведениями из других источников,
 						 * верни в вызов этой функции параметр Source.IPInfo.
 						*/
-						List<UInt32> Addresses = await NetBlock.GetRandomNotRetrievedAsync(dbContext, Count);
+						List<UInt32> Addresses = await NetBlock.GetRandomNotRetrievedAddressesAsync(dbContext, Count);
 
 						foreach (UInt32 Address in Addresses)
 						{

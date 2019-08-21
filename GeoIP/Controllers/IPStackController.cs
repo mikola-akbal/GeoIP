@@ -21,7 +21,7 @@ namespace GeoIP.Controllers
 		{
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				var IPv4NetBlock = await Models.IPv4.NetBlock.GetRandomAsync(dbContext);
+				var IPv4NetBlock = await Models.IPv4.NetBlock.GetRandomNotCompletedNetBlockAsync(dbContext);
 				if (IPv4NetBlock == null)
 				{
 					return null;
@@ -33,7 +33,7 @@ namespace GeoIP.Controllers
 				 * уже полученные сведения сведениями из других источников,
 				 * верни в вызов этой функции параметр Source.IPStack.
 				*/
-				List<UInt32> Addresses = await IPv4NetBlock.GetRandomNotRetrievedAsync(dbContext, 1, Source.IPStack);
+				List<UInt32> Addresses = await IPv4NetBlock.GetRandomNotRetrievedAddressesAsync(dbContext, 1, Source.IPStack);
 				if (Addresses.Count > 0)
 				{
 					List<UInt32>.Enumerator Enumerator = Addresses.GetEnumerator();
