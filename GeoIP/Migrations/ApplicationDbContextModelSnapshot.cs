@@ -313,23 +313,6 @@ namespace GeoIP.Migrations
                     b.ToTable("IPv4NetBlocks");
                 });
 
-            modelBuilder.Entity("GeoIP.Models.IPv4.Response.IPInfoWebResponse", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<int>("Address")
-                        .HasColumnType("INT");
-
-                    b.Property<string>("Response")
-                        .HasColumnType("NVARCHAR(MAX)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("IPv4IPInfoWebResponses");
-                });
-
             modelBuilder.Entity("GeoIP.Models.IPv4.Response.KeyCDNAPIResponse", b =>
                 {
                     b.Property<long>("Id")

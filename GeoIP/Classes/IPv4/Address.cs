@@ -36,7 +36,7 @@ namespace GeoIP.Classes.IPv4
 			// Network Byte Order => Intel Byte Order
 			Array.Reverse(IPAddressBytes);
 
-			return (UInt32)BitConverter.ToInt32(IPAddressBytes);
+			return BitConverter.ToUInt32(IPAddressBytes);
 		}
 
 		/* Преобразует адрес IPv4 в виде UInt32 в строку
