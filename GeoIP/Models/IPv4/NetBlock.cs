@@ -37,6 +37,12 @@ namespace GeoIP.Models.IPv4
 
 		public DateTime RetrieveTime { get; set; }
 
+		/* Флаг, устанавливаемый у нетблоков,
+		 * для которых собраны все сведения из ЛЮБОГО источника
+		 * Т.е. по каждому адресу есть сведения из одного или нескольких источников
+		*/
+		public bool Completed { get; set; }
+
 		/* Флаги, устанавливаемые у нетблоков,
 		 * для которых собраны все сведения из УКАЗАННОГО источника
 		*/
@@ -44,11 +50,6 @@ namespace GeoIP.Models.IPv4
 		public bool KeyCDNCompleted { get; set; }
 		public bool IPStackCompleted { get; set; }
 
-		/* Флаг, устанавливаемый у нетблоков,
-		 * для которых собраны все сведения из ЛЮБОГО источника
-		 * Т.е. по каждому адресу есть сведения из одного или нескольких источников
-		*/
-		public bool Completed { get; set; }
 
 
 
@@ -199,6 +200,21 @@ namespace GeoIP.Models.IPv4
 			*/
 			if ((UInt32)Int32Values.Count >= Capacity_)
 			{
+				/* Собраны полные сведения из указанного или любого источника -
+				 * ставим отметку у нетблока
+				*/
+				switch (Source)
+				{
+					case null:					 { Completed = true;		break; }
+					case Classes.Source.IPInfo:  { IPInfoCompleted = true;  break; }
+					case Classes.Source.KeyCDN:  { KeyCDNCompleted = true;  break; }
+					case Classes.Source.IPStack: { IPStackCompleted = true; break; }
+				}
+
+				dbContext.Entry(this).State = EntityState.Modified;
+				await dbContext.SaveChangesAsync();
+				dbContext.Entry(this).State = EntityState.Detached;
+
 				return Result;
 			}
 
@@ -350,9 +366,10 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 			MaximalId = Int64Value.Value;
 		}
 
-		/* Возвращает случайный NetBlock
+		/* Возвращает случайный NetBlock, у которого неполные сведения из указанного
+		 * или любого источника
 		*/
-		public static async Task<NetBlock> GetRandomNotCompletedNetBlockAsync(ApplicationDbContext dbContext, bool Detach = true)
+		public static async Task<NetBlock> GetRandomNotCompletedNetBlockAsync(ApplicationDbContext dbContext, Source? Source = null, bool Detach = true)
 		{
 			if (MinimalId == null || MaximalId == null)
 			{
@@ -380,6 +397,30 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 
 			// Transact-SQL
 			string Query = $"SELECT TOP(1) * FROM IPv4NetBlocks WHERE Id >= {RandomId}";
+
+			switch (Source)
+			{
+				case null:
+				{
+					Query += " AND Completed = 0";
+					break;
+				}
+				case Classes.Source.IPInfo:
+				{
+					Query += " AND IPInfoCompleted = 0";
+					break;
+				}
+				case Classes.Source.KeyCDN:
+				{
+					Query += " AND KeyCDNCompleted = 0";
+					break;
+				}
+				case Classes.Source.IPStack:
+				{
+					Query += " AND IPStackCompleted = 0";
+					break;
+				}
+			}
 
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.
 			NetBlock NetBlock = await dbContext.IPv4NetBlocks.FromSql(Query).FirstOrDefaultAsync();

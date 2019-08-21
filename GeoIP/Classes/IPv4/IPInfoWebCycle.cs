@@ -164,10 +164,15 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
+						/* Для более полного покрытия пространства адресов,
+						 * будем выбирать случайные адреса, по которым не получены сведения
+						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
+						 * уже полученные сведения сведениями из других источников,
+						 * верни в вызов этой функции параметр Source.IPInfo.
+						*/
 						NetBlock NetBlock = await NetBlock.GetRandomNotCompletedNetBlockAsync(dbContext);
 						if (NetBlock == null)
 						{
-							await Message.WriteAsync("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. NetBlock == null");
 							continue;
 						}
 
