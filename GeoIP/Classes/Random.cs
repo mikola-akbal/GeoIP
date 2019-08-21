@@ -1,22 +1,16 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 
 namespace GeoIP.Classes
 {
 	public static class Random
 	{
-		private static object LockObject = new object();
-		private static System.Random Generator = new System.Random((int)DateTime.UtcNow.Ticks);
+		[DllImport("D:\\Projects\\GeoIP\\x64\\Debug\\NativeRandom.dll")]
+		private static extern UInt64 NextUInt64();
 
 		public static double NextDouble()
 		{
-			double Result;
-
-			lock (LockObject)
-			{
-				Result = Generator.NextDouble();
-			}
-
-			return Result;
+			return ((double)NextUInt64() / (double)18446744073709551615);
 		}
 	}
 }
