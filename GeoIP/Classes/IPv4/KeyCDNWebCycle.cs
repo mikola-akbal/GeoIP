@@ -21,7 +21,7 @@ namespace GeoIP.Classes.IPv4
 		private static Mutex AliveMutex = new Mutex();
 
 		// Число получающих потоков и их мьютексы
-		private const UInt64 RetrieveCount = 5;
+		private const UInt64 RetrieveCount = 1;
 		private static Mutex[] RetrieveMutexes = null;
 
 		// Число парсящих потоков и их мьютексы

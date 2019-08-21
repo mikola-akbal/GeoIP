@@ -47,8 +47,8 @@ namespace GeoIP
 			/* Получение сведений в циклах
 			*/
 			IPInfoWebCycle.Run();
-			KeyCDNWebCycle.Run();
-			KeyCDNAPICycle.Run();
+			//KeyCDNWebCycle.Run();
+			//KeyCDNAPICycle.Run();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

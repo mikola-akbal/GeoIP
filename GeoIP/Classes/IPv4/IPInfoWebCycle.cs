@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Web;
 using GeoIP.Models;
 using GeoIP.Models.IPv4;
-using GeoIP.Models.IPv4.Response;
 using HtmlAgilityPack;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,11 +20,11 @@ namespace GeoIP.Classes.IPv4
 		private static Mutex AliveMutex = new Mutex();
 
 		// Число получающих потоков и их мьютексы
-		private const UInt64 RetrieveCount = 11;
+		private const UInt64 RetrieveCount = 1;
 		private static Mutex[] RetrieveMutexes = null;
 
 		// Число парсящих потоков и их мьютексы
-		private const UInt64 ParseCount = 20;
+		private const UInt64 ParseCount = 1;
 		private static Mutex[] ParseMutexes = null;
 
 		private static void CreateMutexes()
@@ -140,7 +139,7 @@ namespace GeoIP.Classes.IPv4
 
 			try
 			{
-				Task Task = ParseCycle(Index);
+				Task Task = ParseCycle();
 				Task.Wait();
 			}
 			catch (Exception Exception)
@@ -265,17 +264,10 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
-			var IPInfoWebResponse = new IPInfoWebResponse();
-			IPInfoWebResponse.Address = Address;
-			IPInfoWebResponse.Response = SectionAddressDetailsSec.InnerHtml;
-			dbContext.Entry(IPInfoWebResponse).State = EntityState.Added;
-
-			await dbContext.SaveChangesAsync();
-
-			dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
+			await IPInfoWebResponse.Save(Address, SectionAddressDetailsSec.InnerHtml);
 		}
 
-		private static async Task ParseCycle(UInt64 Index)
+		private static async Task ParseCycle()
 		{
 			try
 			{
@@ -286,11 +278,7 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
-						var IPInfoWebResponse = await
-							(from ipv4ipinfowebresponse in dbContext.IPv4IPInfoWebResponses
-							 where ipv4ipinfowebresponse.Id % (Int64)ParseCount == (Int64)Index
-							 select ipv4ipinfowebresponse)
-							.FirstOrDefaultAsync();
+						var IPInfoWebResponse = await IPv4.IPInfoWebResponse.Retrieve();
 
 						if (IPInfoWebResponse == null)
 						{
@@ -298,15 +286,7 @@ namespace GeoIP.Classes.IPv4
 							continue;
 						}
 
-						dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
-
 						await ParseSingle(dbContext, IPInfoWebResponse);
-
-						dbContext.Entry(IPInfoWebResponse).State = EntityState.Deleted;
-
-						await dbContext.SaveChangesAsync();
-
-						dbContext.Entry(IPInfoWebResponse).State = EntityState.Detached;
 					}
 				}
 			}
