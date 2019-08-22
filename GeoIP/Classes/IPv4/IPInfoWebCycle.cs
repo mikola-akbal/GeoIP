@@ -20,11 +20,11 @@ namespace GeoIP.Classes.IPv4
 		private static Mutex AliveMutex = new Mutex();
 
 		// Число получающих потоков и их мьютексы
-		private const UInt64 RetrieveCount = 1;
+		private const UInt64 RetrieveCount = 15;
 		private static Mutex[] RetrieveMutexes = null;
 
 		// Число парсящих потоков и их мьютексы
-		private const UInt64 ParseCount = 1;
+		private const UInt64 ParseCount = 50;
 		private static Mutex[] ParseMutexes = null;
 
 		private static void CreateMutexes()
@@ -163,6 +163,12 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
+						if (IPInfoWebResponse.Count() > ParseCount * 10)
+						{
+							Thread.Sleep(250);
+							continue;
+						}
+
 						/* Для более полного покрытия пространства адресов,
 						 * будем выбирать случайные адреса, по которым не получены сведения
 						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить

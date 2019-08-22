@@ -44,6 +44,9 @@ namespace GeoIP
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
 
+			// Чистим "потерянные" файлики
+			IPInfoWebResponse.Clean();
+
 			/* Получение сведений в циклах
 			*/
 			IPInfoWebCycle.Run();
