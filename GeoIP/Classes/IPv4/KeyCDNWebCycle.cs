@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Web;
 using GeoIP.Models;
 using GeoIP.Models.IPv4;
-using GeoIP.Models.IPv4.Response;
 using HtmlAgilityPack;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,11 +20,11 @@ namespace GeoIP.Classes.IPv4
 		private static Mutex AliveMutex = new Mutex();
 
 		// Число получающих потоков и их мьютексы
-		private const UInt64 RetrieveCount = 1;
+		private const UInt64 RetrieveCount = 40;
 		private static Mutex[] RetrieveMutexes = null;
 
 		// Число парсящих потоков и их мьютексы
-		private const UInt64 ParseCount = 10;
+		private const UInt64 ParseCount = 5;
 		private static Mutex[] ParseMutexes = null;
 
 		private static void CreateMutexes()
@@ -140,7 +139,7 @@ namespace GeoIP.Classes.IPv4
 
 			try
 			{
-				Task Task = ParseCycle(Index);
+				Task Task = ParseCycle();
 				Task.Wait();
 			}
 			catch (Exception Exception)
@@ -164,6 +163,12 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
+						if (KeyCDNWebResponse.Count() > ParseCount * 100)
+						{
+							Thread.Sleep(250);
+							continue;
+						}
+
 						/* Для более полного покрытия пространства адресов,
 						 * будем выбирать случайные адреса, по которым не получены сведения
 						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
@@ -254,17 +259,10 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
-			var KeyCDNWebResponse = new KeyCDNWebResponse();
-			KeyCDNWebResponse.Address = Address;
-			KeyCDNWebResponse.Response = DivGeoResult.InnerHtml;
-			dbContext.Entry(KeyCDNWebResponse).State = EntityState.Added;
-
-			await dbContext.SaveChangesAsync();
-
-			dbContext.Entry(KeyCDNWebResponse).State = EntityState.Detached;
+			KeyCDNWebResponse.Save(Address, DivGeoResult.InnerHtml);
 		}
 
-		private static async Task ParseCycle(UInt64 Index)
+		private static async Task ParseCycle()
 		{
 			try
 			{
@@ -275,11 +273,7 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
-						var KeyCDNWebResponse = await
-							(from ipv4keycdnwebresponse in dbContext.IPv4KeyCDNWebResponses
-							 where ipv4keycdnwebresponse.Id % (Int64)ParseCount == (Int64)Index
-							 select ipv4keycdnwebresponse)
-							.FirstOrDefaultAsync();
+						var KeyCDNWebResponse = IPv4.KeyCDNWebResponse.Retrieve();
 
 						if (KeyCDNWebResponse == null)
 						{
@@ -287,15 +281,7 @@ namespace GeoIP.Classes.IPv4
 							continue;
 						}
 
-						dbContext.Entry(KeyCDNWebResponse).State = EntityState.Detached;
-
 						await ParseSingle(dbContext, KeyCDNWebResponse);
-
-						dbContext.Entry(KeyCDNWebResponse).State = EntityState.Deleted;
-
-						await dbContext.SaveChangesAsync();
-
-						dbContext.Entry(KeyCDNWebResponse).State = EntityState.Detached;
 					}
 				}
 			}

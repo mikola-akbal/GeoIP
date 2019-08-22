@@ -46,11 +46,11 @@ namespace GeoIP
 
 			// Чистим "потерянные" файлики
 			IPInfoWebResponse.Clean();
+			KeyCDNWebResponse.Clean();
 
-			/* Получение сведений в циклах
-			*/
-			IPInfoWebCycle.Run();
-			//KeyCDNWebCycle.Run();
+			// Получаем сведения
+			//IPInfoWebCycle.Run();
+			KeyCDNWebCycle.Run();
 			//KeyCDNAPICycle.Run();
 		}
 
