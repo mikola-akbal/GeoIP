@@ -123,7 +123,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				await Message.WriteAsync("KeyCDNAPICycle.RetrieveCycle", $"Начало получения: {TimeBegin}");
+				Message.Write("KeyCDNAPICycle.RetrieveCycle", $"Начало получения: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -218,7 +218,7 @@ namespace GeoIP.Classes.IPv4
 
 			if (!Response.IsSuccessStatusCode)
 			{
-				await Message.WriteAsync("KeyCDNAPICycle.RetrieveSingle", $"Ошибка при выполнении запроса: StatusCode = {Response.StatusCode.ToString()}. RequestString = {RequestString}.");
+				Message.Write("KeyCDNAPICycle.RetrieveSingle", $"Ошибка при выполнении запроса: StatusCode = {Response.StatusCode.ToString()}. RequestString = {RequestString}.");
 				return;
 			}
 
@@ -237,7 +237,7 @@ namespace GeoIP.Classes.IPv4
 		private static async Task ParseCycle()
 		{
 			DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-			await Message.WriteAsync("KeyCDNAPICycle.ParseCycle", $"Начало парсинга: {TimeBegin}");
+			Message.Write("KeyCDNAPICycle.ParseCycle", $"Начало парсинга: {TimeBegin}");
 
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{

@@ -41,36 +41,6 @@ namespace GeoIP.Classes
 			}
 		}
 
-		public static async Task WriteAsync(string Author, string Message)
-		{
-			Mutex.WaitOne();
-
-			try
-			{
-				using (FileStream FileStream = File.Open(FileName, FileMode.Append, FileAccess.Write, FileShare.Read))
-				{
-					using (StreamWriter StreamWriter = new StreamWriter(FileStream))
-					{
-						await StreamWriter.WriteLineAsync("-----------------------------------------------------------------------------------------------------------------------------------------------");
-						await StreamWriter.WriteLineAsync(DateTime.UtcNow.ToLocalTime().ToString());
-						await StreamWriter.WriteLineAsync("-----------------------------------------------------------------------------------------------------------------------------------------------");
-						await StreamWriter.WriteLineAsync(Author);
-						await StreamWriter.WriteLineAsync("-----------------------------------------------------------------------------------------------------------------------------------------------");
-						await StreamWriter.WriteLineAsync(Message);
-						await StreamWriter.WriteLineAsync();
-						await StreamWriter.WriteLineAsync();
-						await StreamWriter.WriteLineAsync();
-						await StreamWriter.WriteLineAsync();
-						await StreamWriter.WriteLineAsync();
-					}
-				}
-			}
-			finally
-			{
-				Mutex.ReleaseMutex();
-			}
-		}
-
 		public static void WriteException(string Author, Exception Exception)
 		{
 			Exception CurrentException = Exception;

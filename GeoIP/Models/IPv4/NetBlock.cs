@@ -344,7 +344,7 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 
 			if (Int64Value == null)
 			{
-				await Message.WriteAsync("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null");
+				Message.Write("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null");
 				return;
 			}
 
@@ -359,7 +359,7 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 
 			if (Int64Value == null)
 			{
-				await Message.WriteAsync("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null (2)");
+				Message.Write("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null (2)");
 				return;
 			}
 
@@ -377,7 +377,7 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 
 				if (MinimalId == null || MaximalId == null)
 				{
-					await Message.WriteAsync("IPv4.NetBlock.GetRandomAsync()", "MinimalId == null || MaximalId == null");
+					Message.Write("IPv4.NetBlock.GetRandomAsync()", "MinimalId == null || MaximalId == null");
 					return null;
 				}
 			}

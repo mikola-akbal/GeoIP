@@ -158,7 +158,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				await Message.WriteAsync("KeyCDNWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
+				Message.Write("KeyCDNWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -250,7 +250,7 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode DivGeoResult = HtmlDocument.DocumentNode.SelectSingleNode("//div[@id='geoResult']");
 			if (DivGeoResult == null)
 			{
-				await Message.WriteAsync("KeyCDNWebCycle.RetrieveSingle", $"RequestString = {RequestString} - отсуцтвует 'div id='geoResult'.");
+				Message.Write("KeyCDNWebCycle.RetrieveSingle", $"RequestString = {RequestString} - отсуцтвует 'div id='geoResult'.");
 				return;
 			}
 
@@ -269,7 +269,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				await Message.WriteAsync("KeyCDNWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
+				Message.Write("KeyCDNWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -320,14 +320,14 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode Div1 = HtmlDocument.DocumentNode.SelectSingleNode("./div[1]");
 			if (Div1 == null)
 			{
-				await Message.WriteAsync("KeyCDNWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - отсуцтвует вложенный div[1].");
+				Message.Write("KeyCDNWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - отсуцтвует вложенный div[1].");
 				return;
 			}
 
 			HtmlNode DlLocation = Div1.SelectSingleNode("./dl[1]");
 			if (DlLocation == null)
 			{
-				await Message.WriteAsync("KeyCDNWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - Div1 - отсуцтвует вложенный DlLocation.");
+				Message.Write("KeyCDNWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - Div1 - отсуцтвует вложенный DlLocation.");
 				return;
 			}
 

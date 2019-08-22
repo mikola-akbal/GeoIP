@@ -235,14 +235,14 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode DivIP = HtmlDocument.DocumentNode.SelectSingleNode("//div[@data-object='ip']");
 			if (DivIP == null)
 			{
-				await Message.WriteAsync("IPStack.WebData", "В данных нет div ip");
+				Message.Write("IPStack.WebData", "В данных нет div ip");
 				return;
 			}
 
 			HtmlNode SpanIP = DivIP.SelectSingleNode("./span");
 			if (SpanIP == null)
 			{
-				await Message.WriteAsync("IPStack.WebData", "В div ip нет span");
+				Message.Write("IPStack.WebData", "В div ip нет span");
 				return;
 			}
 
@@ -257,7 +257,7 @@ namespace GeoIP.Classes.IPv4
 			}
 			catch (FormatException exception)
 			{
-				await Message.WriteAsync("IPStack.WebData", $"Ошибка формата IPv4. SpanIPText = {SpanIPText}. exception.Message = {exception.Message}");
+				Message.Write("IPStack.WebData", $"Ошибка формата IPv4. SpanIPText = {SpanIPText}. exception.Message = {exception.Message}");
 				return;
 			}
 
@@ -266,14 +266,14 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode DivType = HtmlDocument.DocumentNode.SelectSingleNode("//div[@data-object='type']");
 			if (DivType == null)
 			{
-				await Message.WriteAsync("IPStack.WebData", "В данных нет div type");
+				Message.Write("IPStack.WebData", "В данных нет div type");
 				return;
 			}
 
 			HtmlNode SpanType = DivType.SelectSingleNode("./span");
 			if (SpanType == null)
 			{
-				await Message.WriteAsync("IPStack.WebData", "В div type нет span");
+				Message.Write("IPStack.WebData", "В div type нет span");
 				return;
 			}
 
@@ -283,7 +283,7 @@ namespace GeoIP.Classes.IPv4
 
 			if (SpanTypeText != "ipv4")
 			{
-				await Message.WriteAsync("IPStack.WebData", $"Это не IPv4. SpanTypeText = {SpanTypeText}");
+				Message.Write("IPStack.WebData", $"Это не IPv4. SpanTypeText = {SpanTypeText}");
 				return;
 			}
 
@@ -479,7 +479,7 @@ namespace GeoIP.Classes.IPv4
 							}
 							catch (FormatException)
 							{
-								await Message.WriteAsync("IPStack.WebData", $"Ошибка формата в Latitude. SpanLatitudeText = \"{SpanLatitudeText}\"");
+								Message.Write("IPStack.WebData", $"Ошибка формата в Latitude. SpanLatitudeText = \"{SpanLatitudeText}\"");
 							}
 						}
 					}
@@ -510,7 +510,7 @@ namespace GeoIP.Classes.IPv4
 							}
 							catch (FormatException)
 							{
-								await Message.WriteAsync("IPStack.WebData", $"Ошибка формата в Longitude. SpanLongitudeText = \"{SpanLongitudeText}\"");
+								Message.Write("IPStack.WebData", $"Ошибка формата в Longitude. SpanLongitudeText = \"{SpanLongitudeText}\"");
 							}
 						}
 					}
@@ -571,7 +571,7 @@ namespace GeoIP.Classes.IPv4
 								catch (FormatException)
 								{
 									formatException = true;
-									await Message.WriteAsync("IPStack.WebData", $"Ошибка формата в ASN. SpanASNText = \"{SpanASNText}\"");
+									Message.Write("IPStack.WebData", $"Ошибка формата в ASN. SpanASNText = \"{SpanASNText}\"");
 								}
 
 								if (!formatException)
