@@ -1,5 +1,4 @@
-﻿using GeoIP.Models;
-using System;
+﻿using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,7 +16,7 @@ namespace GeoIP.Classes.IPv4
 		private const string DirectoryFileName = Path + "Directory";
 
 		// Сохраняет адрес и ответ в хранилище
-		public static async Task Save(UInt32 Address, string Response)
+		public static void Save(UInt32 Address, string Response)
 		{
 			/* Guid в форме a2b5b83c-359c-4564-9779-74d56122d21c,
 			 * используемый для идентификации этой записи
@@ -27,34 +26,32 @@ namespace GeoIP.Classes.IPv4
 			// Имя файла, содержащего Address
 			string AddressFileName = Path + EntryGuid + ".Address";
 
-			using (FileStream FileStream = File.Open(AddressFileName, FileMode.CreateNew))
+			using (FileStream FileStream = File.Open(AddressFileName, FileMode.CreateNew, FileAccess.Write, FileShare.None))
 			{
 				byte[] AddressBytes = BitConverter.GetBytes(Address);
-				await FileStream.WriteAsync(AddressBytes, 0, 4);
+				FileStream.Write(AddressBytes, 0, 4);
 			}
 
 			// Имя файла, содержащего Response
 			string ResponseFileName = Path + EntryGuid + ".Response";
 
-			using (StreamWriter StreamWriter = File.CreateText(ResponseFileName))
+			using (FileStream FileStream = File.Open(ResponseFileName, FileMode.CreateNew, FileAccess.Write, FileShare.None))
 			{
-				await StreamWriter.WriteAsync(Response);
+				using (StreamWriter StreamWriter = new StreamWriter(FileStream))
+				{
+					StreamWriter.Write(Response);
+				}
 			}
 
-			if (!Mutex.WaitOne())
-			{
-				await Message.WriteAsync("IPInfoWebResponse.Save()", "Не удалось занять мьютекс");
-				return;
-			}
+			Mutex.WaitOne();
 
 			try
 			{
-				using (FileStream FileStream = File.Open(DirectoryFileName, FileMode.OpenOrCreate))
+				using (FileStream FileStream = File.Open(DirectoryFileName, FileMode.Append, FileAccess.Write, FileShare.None))
 				{
-					FileStream.Seek(0, SeekOrigin.End);
 					using (StreamWriter StreamWriter = new StreamWriter(FileStream))
 					{
-						await StreamWriter.WriteLineAsync(EntryGuid);
+						StreamWriter.WriteLine(EntryGuid);
 					}
 				}
 			}
@@ -67,19 +64,20 @@ namespace GeoIP.Classes.IPv4
 		/* Извлекает из хранилища адрес и ответ
 		 * Возвращает null, если хранилище пустое
 		*/
-		public static async Task<IPInfoWebResponse> Retrieve()
+		public static IPInfoWebResponse Retrieve()
 		{
-			string EntryGuid;
-
-			if (!Mutex.WaitOne())
+			if (!File.Exists(DirectoryFileName))
 			{
-				await Message.WriteAsync("IPInfoWebResponse.Retrieve()", "Не удалось занять мьютекс");
 				return null;
 			}
 
+			string EntryGuid;
+
+			Mutex.WaitOne();
+
 			try
 			{
-				using (FileStream FileStream = File.Open(DirectoryFileName, FileMode.OpenOrCreate))
+				using (FileStream FileStream = File.Open(DirectoryFileName, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
 				{
 					if (FileStream.Length == 0)
 					{
@@ -91,7 +89,7 @@ namespace GeoIP.Classes.IPv4
 					*/
 					if (FileStream.Length % 38 != 0)
 					{
-						await Message.WriteAsync("IPInfoWebResponse.Retrieve()", "Directory.Length % 38 != 0. Обрезаем до кратного.");
+						Message.Write("Retrieve()", "Directory.Length % 38 != 0. Обрезаем до кратного.");
 
 						Int64 TruncatedLength = (FileStream.Length / 38) * 38;
 						FileStream.SetLength(TruncatedLength);
@@ -111,7 +109,7 @@ namespace GeoIP.Classes.IPv4
 
 					using (StreamReader StreamReader = new StreamReader(FileStream))
 					{
-						EntryGuid = await StreamReader.ReadLineAsync();
+						EntryGuid = StreamReader.ReadLine();
 						FileStream.SetLength(LastLineOffset);
 					}
 				}
@@ -126,10 +124,10 @@ namespace GeoIP.Classes.IPv4
 			// Имя файла, содержащего Address
 			string AddressFileName = Path + EntryGuid + ".Address";
 
-			using (FileStream FileStream = File.Open(AddressFileName, FileMode.Open))
+			using (FileStream FileStream = File.Open(AddressFileName, FileMode.Open, FileAccess.Read, FileShare.None))
 			{
 				byte[] AddressBytes = new byte[4];
-				await FileStream.ReadAsync(AddressBytes, 0, 4);
+				FileStream.Read(AddressBytes, 0, 4);
 				IPInfoWebResponse.Address = BitConverter.ToUInt32(AddressBytes);
 			}
 
@@ -138,9 +136,12 @@ namespace GeoIP.Classes.IPv4
 			// Имя файла, содержащего Response
 			string ResponseFileName = Path + EntryGuid + ".Response";
 
-			using (StreamReader StreamReader = File.OpenText(ResponseFileName))
+			using (FileStream FileStream = File.Open(ResponseFileName, FileMode.Open, FileAccess.Read, FileShare.None))
 			{
-				IPInfoWebResponse.Response = await StreamReader.ReadToEndAsync();
+				using (StreamReader StreamReader = new StreamReader(FileStream))
+				{
+					IPInfoWebResponse.Response = StreamReader.ReadToEnd();
+				}
 			}
 
 			File.Delete(ResponseFileName);

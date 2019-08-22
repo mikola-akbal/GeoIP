@@ -264,7 +264,7 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
-			await IPInfoWebResponse.Save(Address, SectionAddressDetailsSec.InnerHtml);
+			IPInfoWebResponse.Save(Address, SectionAddressDetailsSec.InnerHtml);
 		}
 
 		private static async Task ParseCycle()
@@ -278,7 +278,7 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
-						var IPInfoWebResponse = await IPv4.IPInfoWebResponse.Retrieve();
+						var IPInfoWebResponse = IPv4.IPInfoWebResponse.Retrieve();
 
 						if (IPInfoWebResponse == null)
 						{

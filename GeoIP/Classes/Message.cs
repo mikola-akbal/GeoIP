@@ -1,7 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -23,11 +21,11 @@ namespace GeoIP.Classes
 				{
 					using (StreamWriter StreamWriter = new StreamWriter(FileStream))
 					{
-						StreamWriter.WriteLine("--------------------------------------------------------------------------------------------------------------------------------------");
+						StreamWriter.WriteLine("-----------------------------------------------------------------------------------------------------------------------------------------------");
 						StreamWriter.WriteLine(DateTime.UtcNow.ToLocalTime());
-						StreamWriter.WriteLine("--------------------------------------------------------------------------------------------------------------------------------------");
+						StreamWriter.WriteLine("-----------------------------------------------------------------------------------------------------------------------------------------------");
 						StreamWriter.WriteLine(Author);
-						StreamWriter.WriteLine("--------------------------------------------------------------------------------------------------------------------------------------");
+						StreamWriter.WriteLine("-----------------------------------------------------------------------------------------------------------------------------------------------");
 						StreamWriter.WriteLine(Message);
 						StreamWriter.WriteLine();
 						StreamWriter.WriteLine();
@@ -53,11 +51,11 @@ namespace GeoIP.Classes
 				{
 					using (StreamWriter StreamWriter = new StreamWriter(FileStream))
 					{
-						await StreamWriter.WriteLineAsync("--------------------------------------------------------------------------------------------------------------------------------------");
+						await StreamWriter.WriteLineAsync("-----------------------------------------------------------------------------------------------------------------------------------------------");
 						await StreamWriter.WriteLineAsync(DateTime.UtcNow.ToLocalTime().ToString());
-						await StreamWriter.WriteLineAsync("--------------------------------------------------------------------------------------------------------------------------------------");
+						await StreamWriter.WriteLineAsync("-----------------------------------------------------------------------------------------------------------------------------------------------");
 						await StreamWriter.WriteLineAsync(Author);
-						await StreamWriter.WriteLineAsync("--------------------------------------------------------------------------------------------------------------------------------------");
+						await StreamWriter.WriteLineAsync("-----------------------------------------------------------------------------------------------------------------------------------------------");
 						await StreamWriter.WriteLineAsync(Message);
 						await StreamWriter.WriteLineAsync();
 						await StreamWriter.WriteLineAsync();
