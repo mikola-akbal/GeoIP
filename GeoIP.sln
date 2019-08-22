@@ -5,8 +5,6 @@ VisualStudioVersion = 16.0.29201.188
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GeoIP", "GeoIP\GeoIP.csproj", "{586D1B14-2A8F-4D06-8B71-F3E3F0E171DA}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NativeRandom", "NativeRandom\NativeRandom.vcxproj", "{EC80B07E-F174-4888-A5D5-11FB31A524CE}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,12 +21,6 @@ Global
 		{586D1B14-2A8F-4D06-8B71-F3E3F0E171DA}.Release|Any CPU.Build.0 = Release|Any CPU
 		{586D1B14-2A8F-4D06-8B71-F3E3F0E171DA}.Release|x64.ActiveCfg = Release|Any CPU
 		{586D1B14-2A8F-4D06-8B71-F3E3F0E171DA}.Release|x64.Build.0 = Release|Any CPU
-		{EC80B07E-F174-4888-A5D5-11FB31A524CE}.Debug|Any CPU.ActiveCfg = Debug|x64
-		{EC80B07E-F174-4888-A5D5-11FB31A524CE}.Debug|x64.ActiveCfg = Debug|x64
-		{EC80B07E-F174-4888-A5D5-11FB31A524CE}.Debug|x64.Build.0 = Debug|x64
-		{EC80B07E-F174-4888-A5D5-11FB31A524CE}.Release|Any CPU.ActiveCfg = Release|x64
-		{EC80B07E-F174-4888-A5D5-11FB31A524CE}.Release|x64.ActiveCfg = Release|x64
-		{EC80B07E-F174-4888-A5D5-11FB31A524CE}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
