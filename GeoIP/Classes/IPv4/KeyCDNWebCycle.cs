@@ -24,7 +24,7 @@ namespace GeoIP.Classes.IPv4
 		private static Mutex[] RetrieveMutexes = null;
 
 		// Число парсящих потоков и их мьютексы
-		private const UInt64 ParseCount = 5;
+		private const UInt64 ParseCount = 40;
 		private static Mutex[] ParseMutexes = null;
 
 		private static void CreateMutexes()
@@ -163,7 +163,7 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
-						if (KeyCDNWebResponse.Count() > ParseCount * 100)
+						if (KeyCDNWebResponse.Count() > ParseCount * 50)
 						{
 							Thread.Sleep(250);
 							continue;

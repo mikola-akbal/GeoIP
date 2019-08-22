@@ -10,7 +10,7 @@ namespace GeoIP.Classes
 		private static System.Net.Http.HttpClient GetHttpClient()
 		{
 			HttpClientHandler HttpClientHandler = new HttpClientHandler();
-			HttpClientHandler.MaxConnectionsPerServer = 512;
+			HttpClientHandler.MaxConnectionsPerServer = 1024;
 
 			return new System.Net.Http.HttpClient(HttpClientHandler);
 		}

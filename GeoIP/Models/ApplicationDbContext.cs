@@ -71,13 +71,6 @@ namespace GeoIP.Models
 
 
 
-		public DbSet<IPv4.Response.KeyCDNAPIResponse> IPv4KeyCDNAPIResponses { get; set; }
-
-
-
-
-
-
 		public DbQuery<CountBig> CountBig { get; set; }
 		public DbQuery<Int64Value> Int64Value { get; set; }
 		public DbQuery<Int32Value> Int32Value { get; set; }
@@ -134,8 +127,6 @@ namespace GeoIP.Models
 			modelBuilder.Entity<UkrainianPostalDistrict>().HasAlternateKey(table => table.CodeEnd);
 			modelBuilder.Entity<UkrainianPostalDistrict>().HasIndex(table => table.CodeBegin);
 			modelBuilder.Entity<UkrainianPostalDistrict>().HasIndex(table => table.CodeEnd);
-
-			modelBuilder.ApplyConfiguration(new IPv4.Response.KeyCDNAPIResponseConfiguration());
 		}
 	}
 }

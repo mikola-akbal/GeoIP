@@ -47,11 +47,12 @@ namespace GeoIP
 			// Чистим "потерянные" файлики
 			IPInfoWebResponse.Clean();
 			KeyCDNWebResponse.Clean();
+			KeyCDNAPIResponse.Clean();
 
 			// Получаем сведения
-			//IPInfoWebCycle.Run();
+			IPInfoWebCycle.Run();
 			KeyCDNWebCycle.Run();
-			//KeyCDNAPICycle.Run();
+			KeyCDNAPICycle.Run();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

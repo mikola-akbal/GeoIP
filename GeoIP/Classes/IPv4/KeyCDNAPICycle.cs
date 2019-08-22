@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using GeoIP.Models;
 using GeoIP.Models.IPv4;
-using GeoIP.Models.IPv4.Response;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 
@@ -129,6 +128,12 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
+						if (KeyCDNAPIResponse.Count() > 500)
+						{
+							Thread.Sleep(250);
+							continue;
+						}
+
 						/* Для более полного покрытия пространства адресов,
 						 * будем выбирать случайные адреса, по которым не получены сведения
 						 * ИЗ ЛЮБОГО источника. В дальнейшем, если понадобицца дополнить
@@ -224,14 +229,7 @@ namespace GeoIP.Classes.IPv4
 
 			string Content = await Response.Content.ReadAsStringAsync();
 
-			var KeyCDNAPIResponse = new KeyCDNAPIResponse();
-			KeyCDNAPIResponse.Address = Address;
-			KeyCDNAPIResponse.Response = Content;
-			dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Added;
-
-			await dbContext.SaveChangesAsync();
-
-			dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Detached;
+			KeyCDNAPIResponse.Save(Address, Content);
 		}
 
 		private static async Task ParseCycle()
@@ -243,10 +241,7 @@ namespace GeoIP.Classes.IPv4
 			{
 				while (true)
 				{
-					var KeyCDNAPIResponse = await
-						(from ipv4keycdnapiresponse in dbContext.IPv4KeyCDNAPIResponses
-						 select ipv4keycdnapiresponse)
-						.FirstOrDefaultAsync();
+					var KeyCDNAPIResponse = IPv4.KeyCDNAPIResponse.Retrieve();
 
 					if (KeyCDNAPIResponse == null)
 					{
@@ -254,15 +249,7 @@ namespace GeoIP.Classes.IPv4
 						continue;
 					}
 
-					dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Detached;
-
 					await ParseSingle(dbContext, KeyCDNAPIResponse);
-
-					dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Deleted;
-
-					await dbContext.SaveChangesAsync();
-
-					dbContext.Entry(KeyCDNAPIResponse).State = EntityState.Detached;
 				}
 			}
 		}
