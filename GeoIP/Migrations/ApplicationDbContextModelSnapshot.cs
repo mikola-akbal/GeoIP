@@ -330,23 +330,6 @@ namespace GeoIP.Migrations
                     b.ToTable("IPv4KeyCDNAPIResponses");
                 });
 
-            modelBuilder.Entity("GeoIP.Models.IPv4.Response.KeyCDNWebResponse", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<int>("Address")
-                        .HasColumnType("INT");
-
-                    b.Property<string>("Response")
-                        .HasColumnType("NVARCHAR(MAX)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("IPv4KeyCDNWebResponses");
-                });
-
             modelBuilder.Entity("GeoIP.Models.UkrainianPost.UkrainianPostalCode", b =>
                 {
                     b.Property<long>("Id")

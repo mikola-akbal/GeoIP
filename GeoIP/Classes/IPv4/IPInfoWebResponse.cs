@@ -179,8 +179,6 @@ namespace GeoIP.Classes.IPv4
 		{
 			Mutex.WaitOne();
 
-			bool FileExists = File.Exists(DirectoryFileName);
-
 			try
 			{
 				string Directory = "";
