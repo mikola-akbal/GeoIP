@@ -347,26 +347,6 @@ namespace GeoIP.Migrations
                     b.ToTable("IPv4KeyCDNWebResponses");
                 });
 
-            modelBuilder.Entity("GeoIP.Models.Message", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("Author")
-                        .HasColumnType("NVARCHAR(MAX)");
-
-                    b.Property<string>("Body")
-                        .HasColumnType("NVARCHAR(MAX)");
-
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("DATETIME2(7)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Messages");
-                });
-
             modelBuilder.Entity("GeoIP.Models.UkrainianPost.UkrainianPostalCode", b =>
                 {
                     b.Property<long>("Id")

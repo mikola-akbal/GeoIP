@@ -1,5 +1,5 @@
 ﻿using System;
-using GeoIP.Models;
+using GeoIP.Classes;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 

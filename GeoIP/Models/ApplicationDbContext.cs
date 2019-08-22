@@ -40,12 +40,6 @@ namespace GeoIP.Models
 
 
 
-		public DbSet<Message> Messages { get; set; }
-
-
-
-
-
 
 		public DbSet<ISP> ISPs { get; set; }
 		public DbSet<ContinentCode> ContinentCodes { get; set; }
@@ -106,8 +100,6 @@ namespace GeoIP.Models
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			base.OnModelCreating(modelBuilder);
-
-			modelBuilder.ApplyConfiguration(new MessageConfiguration());
 
 			modelBuilder.ApplyConfiguration(new ISPConfiguration());
 			modelBuilder.ApplyConfiguration(new ContinentCodeConfiguration());
