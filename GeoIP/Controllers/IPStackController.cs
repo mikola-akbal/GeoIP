@@ -21,7 +21,7 @@ namespace GeoIP.Controllers
 		{
 			using (ApplicationDbContext dbContext = new ApplicationDbContext())
 			{
-				var IPv4NetBlock = await Models.IPv4.NetBlock.GetRandomNotCompletedNetBlockAsync(dbContext);
+				var IPv4NetBlock = await Models.IPv4.NetBlock.GetRandomNotCompletedNetBlockAsync(dbContext, Source.IPStack);
 				if (IPv4NetBlock == null)
 				{
 					return null;

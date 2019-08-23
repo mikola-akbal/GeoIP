@@ -26,6 +26,7 @@ document.getElementsByTagName('head')[0].appendChild(script);
  * Позволяет 100 запросов
  * 2019.08.17 13:31
  * 2019.08.19 13:37
+ * 2019.08.23 19:38
 */
 
 
@@ -131,7 +132,7 @@ function CallGeoIPAction() {
 			return;
 		}
 
-		setTimeout(CallGeoIPAction, 60 * 1000);
+		setTimeout(CallGeoIPAction, 5 * 1000);
 	});
 }
 

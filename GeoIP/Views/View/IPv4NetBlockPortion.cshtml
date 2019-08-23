@@ -51,6 +51,9 @@
 				<th>
 					IPv4 Statistics
 				</th>
+				<th>
+					Split
+				</th>
 			</tr>
 
 			@foreach (GeoIP.Models.IPv4.NetBlock NetBlock in Model.NetBlocks)
@@ -118,8 +121,23 @@
 							IPv4Statistics
 						</a>
 					</td>
+
+					<td class="center">
+						<a target="_blank" asp-controller="Action" asp-action="SplitIPv4NetBlock" asp-route-Id="@NetBlock.Id" onclick="SplitOnClick(event)">
+							Split
+						</a>
+					</td>
 				</tr>
 			}
 		</table>
 	</div>
+
+	<script>
+		function SplitOnClick(event) {
+			var answer = confirm("Split?");
+			if (answer == false) {
+				event.preventDefault();
+			}
+		}
+	</script>
 }
