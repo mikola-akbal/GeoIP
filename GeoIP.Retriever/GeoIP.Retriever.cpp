@@ -8,34 +8,31 @@
 #include "executable.h"
 #include "window.functions.h"
 #include "sockets.h"
+#include "strings.h"
+
+#include "MainDialog.h"
 
 HINSTANCE Instance;
 
-INT_PTR
-CALLBACK
-MainDialogProcedure(HWND hDlg, UINT Message, WPARAM wParam, LPARAM lParam)
+wchar_t
+IniFileName[IniFileNameBufferLength];
+
+bool
+GetIniFileName()
 {
-	UNREFERENCED_PARAMETER(lParam);
+	IniFileName[0] = 0;
 
-	switch (Message)
-	{
-		case WM_INITDIALOG:
-		{
-			return (INT_PTR)TRUE;
-		}
-
-		case WM_COMMAND:
-		{
-			if (LOWORD(wParam) == IDOK || LOWORD(wParam) == IDCANCEL)
-			{
-				EndDialog(hDlg, LOWORD(wParam));
-				return (INT_PTR)TRUE;
-			}
-			break;
-		}
+	if (!wchar_t_append(IniFileName, IniFileNameBufferLength, executable->path)) {
+		error("GetIniFileName() - error in wchar_t_append");
+		return false;
 	}
 
-	return (INT_PTR)FALSE;
+	if (!wchar_t_append(IniFileName, IniFileNameBufferLength, L".ini")) {
+		error("GetIniFileName() - error in wchar_t_append");
+		return false;
+	}
+
+	return true;
 }
 
 int
@@ -57,6 +54,11 @@ wWinMain(_In_ HINSTANCE hInstance,
 
 	windows_initialize();
 	if (!sockets_initialize()) return 0;
+
+	if (!GetIniFileName()) {
+		error("wWinMain() - error in GetIniFileName()");
+		return 0;
+	}
 
 	Instance = hInstance;
 

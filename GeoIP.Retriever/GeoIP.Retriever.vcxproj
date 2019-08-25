@@ -73,22 +73,22 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <IntDir>$(Configuration).$(Platform)\</IntDir>
+    <IntDir>$(Configuration).$(Platform)\Intermediate\</IntDir>
     <OutDir>$(Configuration).$(Platform)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
-    <IntDir>$(Configuration).$(Platform)\</IntDir>
+    <IntDir>$(Configuration).$(Platform)\Intermediate\</IntDir>
     <OutDir>$(Configuration).$(Platform)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <IntDir>$(Configuration).$(Platform)\</IntDir>
+    <IntDir>$(Configuration).$(Platform)\Intermediate\</IntDir>
     <OutDir>$(Configuration).$(Platform)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <IntDir>$(Configuration).$(Platform)\</IntDir>
+    <IntDir>$(Configuration).$(Platform)\Intermediate\</IntDir>
     <OutDir>$(Configuration).$(Platform)\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -169,6 +169,8 @@
     <ClInclude Include="generic.h" />
     <ClInclude Include="GeoIP.Retriever.h" />
     <ClInclude Include="ini.h" />
+    <ClInclude Include="IPInfoWebCycle.h" />
+    <ClInclude Include="MainDialog.h" />
     <ClInclude Include="memory.h" />
     <ClInclude Include="mutexes.h" />
     <ClInclude Include="random.h" />
@@ -189,6 +191,8 @@
     <ClCompile Include="files.cpp" />
     <ClCompile Include="GeoIP.Retriever.cpp" />
     <ClCompile Include="ini.cpp" />
+    <ClCompile Include="IPInfoWebCycle.cpp" />
+    <ClCompile Include="MainDialog.cpp" />
     <ClCompile Include="memory.cpp" />
     <ClCompile Include="mutexes.cpp" />
     <ClCompile Include="random.cpp" />

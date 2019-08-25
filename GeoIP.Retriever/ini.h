@@ -22,6 +22,6 @@ bool ini_read(const wchar_t * path, const sueuf * section, const sueuf * key, su
 bool ini_read(const wchar_t * path, const sueuf * section, const sueuf * key, wchar_t * value, const uint value_buffer_length);
 bool ini_write(const wchar_t * path, const sueuf * section, const sueuf * key, const sueuf * value);
 bool ini_write(const wchar_t * path, const sueuf * section, const sueuf * key, const wchar_t * value);
-bool ini_read_uint32(const wchar_t * path, const sueuf * section, const sueuf * key, uint32 * value);
+bool ini_read_uint32(const wchar_t* path, const sueuf* section, const sueuf* key, uint32* value);
 bool ini_write_uint32(const wchar_t * path, const sueuf * section, const sueuf * key, const uint32 value);
 bool ini_read_ipv4(const wchar_t * path, const sueuf * section, const sueuf * key, uint32 * address);
