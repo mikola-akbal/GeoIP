@@ -54,6 +54,7 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
   </ImportGroup>
   <ImportGroup Label="Shared">
   </ImportGroup>
@@ -159,13 +160,43 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="cpuid.h" />
+    <ClInclude Include="crt.h" />
+    <ClInclude Include="errors.h" />
+    <ClInclude Include="executable.h" />
+    <ClInclude Include="files.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="generic.h" />
     <ClInclude Include="GeoIP.Retriever.h" />
+    <ClInclude Include="ini.h" />
+    <ClInclude Include="memory.h" />
+    <ClInclude Include="mutexes.h" />
+    <ClInclude Include="random.h" />
     <ClInclude Include="Resource.h" />
+    <ClInclude Include="sockets.h" />
+    <ClInclude Include="strings.h" />
+    <ClInclude Include="sueuf.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="time.h" />
+    <ClInclude Include="time.stamp.counter.h" />
+    <ClInclude Include="window.functions.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="cpuid.cpp" />
+    <ClCompile Include="crt.cpp" />
+    <ClCompile Include="errors.cpp" />
+    <ClCompile Include="executable.cpp" />
+    <ClCompile Include="files.cpp" />
     <ClCompile Include="GeoIP.Retriever.cpp" />
+    <ClCompile Include="ini.cpp" />
+    <ClCompile Include="memory.cpp" />
+    <ClCompile Include="mutexes.cpp" />
+    <ClCompile Include="random.cpp" />
+    <ClCompile Include="sockets.cpp" />
+    <ClCompile Include="strings.cpp" />
+    <ClCompile Include="sueuf.cpp" />
+    <ClCompile Include="time.cpp" />
+    <ClCompile Include="window.functions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="GeoIP.Retriever.rc" />
@@ -173,7 +204,34 @@
   <ItemGroup>
     <Image Include="GeoIP.Retriever.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="cpuid.inc" />
+    <None Include="errors.inc" />
+    <None Include="random.inc" />
+    <None Include="strings.inc" />
+    <None Include="time.stamp.counter.inc" />
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="cpuid.retrieve.asm" />
+    <MASM Include="error.errno.wrapped.asm" />
+    <MASM Include="error.wrapped.asm" />
+    <MASM Include="error.wsa.wrapped.asm" />
+    <MASM Include="memcpy.wrapped.asm" />
+    <MASM Include="memory.search.asm" />
+    <MASM Include="memset.wrapped.asm" />
+    <MASM Include="random.amd64.asm" />
+    <MASM Include="random.residue.wrapped.asm" />
+    <MASM Include="seconds.since.unix.epoch.asm" />
+    <MASM Include="socket.swap.handle.asm" />
+    <MASM Include="sueuf.length.in.bytes.asm" />
+    <MASM Include="sueuf.length.in.symbols.asm" />
+    <MASM Include="swap16.asm" />
+    <MASM Include="swap32.asm" />
+    <MASM Include="swap64.asm" />
+    <MASM Include="time.stamp.counter.asm" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
   </ImportGroup>
 </Project>

@@ -1,8 +1,13 @@
-﻿// GeoIP.Retriever.cpp : Определяет точку входа для приложения.
-//
-
-#include "framework.h"
+﻿#include "framework.h"
 #include "GeoIP.Retriever.h"
+
+#include "crt.h"
+#include "cpuid.h"
+#include "random.h"
+#include "errors.h"
+#include "executable.h"
+#include "window.functions.h"
+#include "sockets.h"
 
 HINSTANCE Instance;
 
@@ -42,6 +47,16 @@ wWinMain(_In_ HINSTANCE hInstance,
 {
 	UNREFERENCED_PARAMETER(hPrevInstance);
 	UNREFERENCED_PARAMETER(lpCmdLine);
+
+	crt_initialize();
+	cpuid_initialize();
+	random_initialize();
+
+	errors_initialize();
+	if (!executable_initialize()) return 0;
+
+	windows_initialize();
+	if (!sockets_initialize()) return 0;
 
 	Instance = hInstance;
 
