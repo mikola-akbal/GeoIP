@@ -3,13 +3,23 @@
 #include "generic.h"
 
 typedef struct {
-	wchar_t * path;
-	/* With slash at end */
-	wchar_t * folder;
-	wchar_t * name;
-} executable_structure;
+	/* Полный путь */
+	wchar_t * Path;
 
-extern executable_structure * executable;
+	/* Папка, содержащая исполнимый файл, со слэшем на конце */
+	wchar_t * Folder;
 
-bool executable_initialize();
-proc executable_release();
+	/* Имя файла */
+	wchar_t * Name;
+
+	/* Расширение вместе с точкой */
+	wchar_t * Extension;
+
+	/* Имя файла без расширения */
+	wchar_t * NameWithoutExtension;
+} ExecutableStructure;
+
+extern ExecutableStructure * Executable;
+
+bool ExecutableInitialize();
+proc ExecutableRelease();

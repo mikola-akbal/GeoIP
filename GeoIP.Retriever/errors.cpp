@@ -64,8 +64,12 @@ error(const symbol_encoding encoding, const uint32 count, ...){
 		wchar_t file_name[file_name_length];
 
 		file_name[0] = 0;
-		if(executable) if(!wchar_t_append(file_name, file_name_length, executable->path)) break;
-		if(!wchar_t_append(file_name, file_name_length, L".errors.sueuf.txt")) break;
+		if (Executable) {
+			if (!wchar_t_append(file_name, file_name_length, Executable->Folder)) break;
+			if (!wchar_t_append(file_name, file_name_length, Executable->NameWithoutExtension)) break;
+			if (!wchar_t_append(file_name, file_name_length, L".")) break;
+		}
+		if(!wchar_t_append(file_name, file_name_length, L"errors.sueuf.txt")) break;
 
 		file = file_open(file_name, access_write, share_read);
 		if(!file) break;

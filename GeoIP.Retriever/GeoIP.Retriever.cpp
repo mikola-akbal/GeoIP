@@ -22,7 +22,12 @@ GetIniFileName()
 {
 	IniFileName[0] = 0;
 
-	if (!wchar_t_append(IniFileName, IniFileNameBufferLength, executable->path)) {
+	if (!wchar_t_append(IniFileName, IniFileNameBufferLength, Executable->Folder)) {
+		error("GetIniFileName() - error in wchar_t_append");
+		return false;
+	}
+
+	if (!wchar_t_append(IniFileName, IniFileNameBufferLength, Executable->NameWithoutExtension)) {
 		error("GetIniFileName() - error in wchar_t_append");
 		return false;
 	}
@@ -50,7 +55,7 @@ wWinMain(_In_ HINSTANCE hInstance,
 	random_initialize();
 
 	errors_initialize();
-	if (!executable_initialize()) return 0;
+	if (!ExecutableInitialize()) return 0;
 
 	windows_initialize();
 	if (!sockets_initialize()) return 0;
