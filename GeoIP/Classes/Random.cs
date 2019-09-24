@@ -1,16 +1,15 @@
-﻿using System;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace GeoIP.Classes
 {
 	public static class Random
 	{
-		[DllImport("D:\\Projects\\NativeRandom\\NativeRandom\\Release\\NativeRandom.dll")]
-		private static extern UInt64 NextUInt64();
+		[DllImport("D:\\Projects\\Native\\Release.x64\\Native.dll")]
+		private static extern double RandomDouble();
 
-		public static double NextDouble()
+		public static double Double()
 		{
-			return ((double)NextUInt64() / (double)18446744073709551615);
+			return RandomDouble();
 		}
 	}
 }

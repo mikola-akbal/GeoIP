@@ -235,7 +235,7 @@ namespace GeoIP.Models.IPv4
 			*/
 			for (UInt32 Index = 0; Index < CountToRetrieve; Index++)
 			{
-				UInt32 RandomOffset = (UInt32)(Capacity_ * Classes.Random.NextDouble());
+				UInt32 RandomOffset = (UInt32)(Capacity_ * Classes.Random.Double());
 				if (RandomOffset == Capacity_)
 				{
 					RandomOffset = Capacity_ - 1;
@@ -384,7 +384,7 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 
 			Int64 IdRange = (Int64)MaximalId - (Int64)MinimalId;
 
-			Int64 RandomOffset = (Int64)(IdRange * Classes.Random.NextDouble());
+			Int64 RandomOffset = (Int64)(IdRange * Classes.Random.Double());
 			if (RandomOffset == IdRange)
 			{
 				if (IdRange > 0)
