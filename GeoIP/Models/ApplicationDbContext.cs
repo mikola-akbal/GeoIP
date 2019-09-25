@@ -111,6 +111,7 @@ namespace GeoIP.Models
 			});
 			modelBuilder.Entity<IPv4.Information>().HasIndex(table => table.Address);
 			modelBuilder.Entity<IPv4.Information>().HasIndex(table => table.Source);
+			modelBuilder.Entity<IPv4.Information>().HasIndex(table => table.RetrieveTime);
 
 			modelBuilder.ApplyConfiguration(new IPv4.NetBlockConfiguration());
 			modelBuilder.Entity<IPv4.NetBlock>().HasIndex(table => table.ASN);

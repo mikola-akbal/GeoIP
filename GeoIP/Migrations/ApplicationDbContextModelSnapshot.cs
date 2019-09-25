@@ -268,6 +268,8 @@ namespace GeoIP.Migrations
 
                     b.HasIndex("RegionNameId");
 
+                    b.HasIndex("RetrieveTime");
+
                     b.HasIndex("Source");
 
                     b.HasIndex("TimeZoneId");
