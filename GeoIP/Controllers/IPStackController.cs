@@ -36,9 +36,7 @@ namespace GeoIP.Controllers
 				List<UInt32> Addresses = await IPv4NetBlock.GetRandomNotRetrievedAddressesAsync(dbContext, 1, Source.IPStack);
 				if (Addresses.Count > 0)
 				{
-					List<UInt32>.Enumerator Enumerator = Addresses.GetEnumerator();
-					Enumerator.MoveNext();
-					return Classes.IPv4.Address.ToString(Enumerator.Current);
+					return Classes.IPv4.Address.ToString(Addresses[0]);
 				}
 
 				return null;
