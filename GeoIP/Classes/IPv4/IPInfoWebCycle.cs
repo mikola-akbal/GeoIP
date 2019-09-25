@@ -15,44 +15,86 @@ namespace GeoIP.Classes.IPv4
 {
 	public static class IPInfoWebCycle
 	{
-		private static Timer Timer;
+		private static bool CycleRun = false;
+
+		private static bool Exit = false;
+
+		private static ManualResetEvent SleepEvent = new ManualResetEvent(false);
+
+		private static Timer Timer = null;
 
 		private static Mutex AliveMutex = new Mutex();
 
 		// Число получающих потоков и их мьютексы
 		private const UInt64 RetrieveCount = 15;
-		private static Mutex[] RetrieveMutexes = null;
+		private static Mutex[] RetrieveMutexes = CreateRetrieveMutexes();
 
 		// Число парсящих потоков и их мьютексы
 		private const UInt64 ParseCount = 50;
-		private static Mutex[] ParseMutexes = null;
+		private static Mutex[] ParseMutexes = CreateParseMutexes();
 
-		private static void CreateMutexes()
+		private static Mutex[] CreateRetrieveMutexes()
 		{
-			RetrieveMutexes = new Mutex[RetrieveCount];
+			Mutex[] Result = new Mutex[RetrieveCount];
 			for (UInt64 Index = 0; Index < RetrieveCount; Index++)
 			{
-				RetrieveMutexes[Index] = new Mutex();
+				Result[Index] = new Mutex();
 			}
 
-			ParseMutexes = new Mutex[ParseCount];
+			return Result;
+		}
+
+		private static Mutex[] CreateParseMutexes()
+		{
+			Mutex[] Result = new Mutex[ParseCount];
 			for (UInt64 Index = 0; Index < ParseCount; Index++)
 			{
-				ParseMutexes[Index] = new Mutex();
+				Result[Index] = new Mutex();
 			}
+
+			return Result;
 		}
 
 		public static void Run()
 		{
-			CreateMutexes();
+			if (CycleRun)
+			{
+				return;
+			}
+
+			Exit = false;
+			SleepEvent.Reset();
 
 			Timer = new Timer(AliveThread, null, TimeSpan.Zero, TimeSpan.FromSeconds(15 * 60));
+
+			CycleRun = true;
+		}
+
+		public static void Stop()
+		{
+			if (!CycleRun)
+			{
+				return;
+			}
+
+			Exit = true;
+			SleepEvent.Set();
+
+			Timer.Dispose();
+			Timer = null;
+
+			CycleRun = false;
 		}
 
 		private static void AliveThread(object State)
 		{
 			Thread.CurrentThread.IsBackground = true;
 			Thread.CurrentThread.Priority = ThreadPriority.Lowest;
+
+			if (Exit)
+			{
+				return;
+			}
 
 			if (!AliveMutex.WaitOne(0))
 			{
@@ -63,8 +105,18 @@ namespace GeoIP.Classes.IPv4
 			{
 				while (true)
 				{
+					if (Exit)
+					{
+						return;
+					}
+
 					for (UInt64 Index = 0; Index < RetrieveCount; Index++)
 					{
+						if (Exit)
+						{
+							return;
+						}
+
 						if (RetrieveMutexes[Index].WaitOne(0))
 						{
 							RetrieveMutexes[Index].ReleaseMutex();
@@ -76,6 +128,11 @@ namespace GeoIP.Classes.IPv4
 
 					for (UInt64 Index = 0; Index < ParseCount; Index++)
 					{
+						if (Exit)
+						{
+							return;
+						}
+
 						if (ParseMutexes[Index].WaitOne(0))
 						{
 							ParseMutexes[Index].ReleaseMutex();
@@ -85,7 +142,12 @@ namespace GeoIP.Classes.IPv4
 						}
 					}
 
-					Thread.Sleep(15 * 1000);
+					if (Exit)
+					{
+						return;
+					}
+
+					SleepEvent.WaitOne(15 * 1000);
 				}
 			}
 			catch (Exception Exception)
@@ -154,6 +216,13 @@ namespace GeoIP.Classes.IPv4
 
 		private static async Task RetrieveCycle()
 		{
+			//UInt64 CommonCounterBegin = TimeStampCounter.Get();
+
+			//UInt64 CounterSleep = 0;
+			//UInt64 CounterRandomNetBlock = 0;
+			//UInt64 CounterRandomAddresses = 0;
+			//UInt64 CounterRetrieveSingle = 0;
+
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
@@ -163,11 +232,21 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
+						if (Exit)
+						{
+							break;
+						}
+
+						//UInt64 CounterBegin = TimeStampCounter.Get();
+
 						if (IPInfoWebResponse.Count() > ParseCount * 10)
 						{
 							Thread.Sleep(250);
 							continue;
 						}
+
+						//UInt64 CounterEnd = TimeStampCounter.Get();
+						//CounterSleep += CounterEnd - CounterBegin;
 
 						/* Для более полного покрытия пространства адресов,
 						 * будем выбирать случайные адреса, по которым не получены сведения
@@ -175,7 +254,19 @@ namespace GeoIP.Classes.IPv4
 						 * уже полученные сведения сведениями из других источников,
 						 * верни в вызов этой функции параметр Source.IPInfo.
 						*/
+
+						//CounterBegin = TimeStampCounter.Get();
+
 						NetBlock NetBlock = await NetBlock.GetRandomNotCompletedNetBlockAsync(dbContext);
+
+						if (Exit)
+						{
+							break;
+						}
+
+						//CounterEnd = TimeStampCounter.Get();
+						//CounterRandomNetBlock += CounterEnd - CounterBegin;
+
 						if (NetBlock == null)
 						{
 							continue;
@@ -194,11 +285,32 @@ namespace GeoIP.Classes.IPv4
 						 * уже полученные сведения сведениями из других источников,
 						 * верни в вызов этой функции параметр Source.IPInfo.
 						*/
+
+						//CounterBegin = TimeStampCounter.Get();
+
 						List<UInt32> Addresses = await NetBlock.GetRandomNotRetrievedAddressesAsync(dbContext, Count);
+
+						if (Exit)
+						{
+							break;
+						}
+
+						//CounterEnd = TimeStampCounter.Get();
+						//CounterRandomAddresses += CounterEnd - CounterBegin;
 
 						foreach (UInt32 Address in Addresses)
 						{
+							//CounterBegin = TimeStampCounter.Get();
+
 							await RetrieveSingle(dbContext, Address);
+
+							if (Exit)
+							{
+								break;
+							}
+
+							//CounterEnd = TimeStampCounter.Get();
+							//CounterRetrieveSingle += CounterEnd - CounterBegin;
 						}
 					}
 				}
@@ -214,6 +326,18 @@ namespace GeoIP.Classes.IPv4
 				Message.WriteException("IPInfoWebCycle.RetrieveCycle", Exception);
 				throw new Exception("Exception in IPInfoWebCycle.RetrieveCycle", Exception);
 			}
+			//finally
+			//{
+			//	UInt64 CommonCounterEnd = TimeStampCounter.Get();
+			//	UInt64 CommonCounter = CommonCounterEnd - CommonCounterBegin;
+
+			//	string Report = $"CounterSleep = {CounterSleep / (double)CommonCounter}; " +
+			//		$"CounterRandomNetBlock = {CounterRandomNetBlock / (double)CommonCounter}; " + 
+			//		$"CounterRandomAddresses = {CounterRandomAddresses / (double)CommonCounter}; " +
+			//		$"CounterRetrieveSingle = {CounterRetrieveSingle / (double)CommonCounter}";
+
+			//	Message.Write("IPInfoWebCycle.RetrieveCycle", Report);
+			//}
 		}
 
 		private static readonly char[] TrimCharacters = new char[] { ' ', '\t', '\v', '\r', '\n' };
@@ -253,6 +377,11 @@ namespace GeoIP.Classes.IPv4
 				return;
 			}
 
+			if (Exit)
+			{
+				return;
+			}
+
 			if (!Response.IsSuccessStatusCode)
 			{
 				return;
@@ -275,6 +404,11 @@ namespace GeoIP.Classes.IPv4
 
 		private static async Task ParseCycle()
 		{
+			//UInt64 CommonCounterBegin = TimeStampCounter.Get();
+
+			//UInt64 CounterSleep = 0;
+			//UInt64 CounterParseSingle = 0;
+
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
@@ -284,7 +418,19 @@ namespace GeoIP.Classes.IPv4
 				{
 					while (true)
 					{
+						if (Exit)
+						{
+							break;
+						}
+
 						var IPInfoWebResponse = IPv4.IPInfoWebResponse.Retrieve();
+
+						if (Exit)
+						{
+							break;
+						}
+
+						//UInt64 CounterBegin = TimeStampCounter.Get();
 
 						if (IPInfoWebResponse == null)
 						{
@@ -292,7 +438,15 @@ namespace GeoIP.Classes.IPv4
 							continue;
 						}
 
+						//UInt64 CounterEnd = TimeStampCounter.Get();
+						//CounterSleep += CounterEnd - CounterBegin;
+
+						//CounterBegin = TimeStampCounter.Get();
+
 						await ParseSingle(dbContext, IPInfoWebResponse);
+
+						//CounterEnd = TimeStampCounter.Get();
+						//CounterParseSingle += CounterEnd - CounterBegin;
 					}
 				}
 			}
@@ -307,6 +461,16 @@ namespace GeoIP.Classes.IPv4
 				Message.WriteException("IPInfoWebCycle.ParseCycle", Exception);
 				throw new Exception("Exception in IPInfoWebCycle.ParseCycle", Exception);
 			}
+			//finally
+			//{
+			//	UInt64 CommonCounterEnd = TimeStampCounter.Get();
+			//	UInt64 CommonCounter = CommonCounterEnd - CommonCounterBegin;
+
+			//	string Report = $"CounterSleep = {CounterSleep / (double)CommonCounter}; " +
+			//		$"CounterParseSingle = {CounterParseSingle / (double)CommonCounter}";
+
+			//	Message.Write("IPInfoWebCycle.ParseCycle", Report);
+			//}
 		}
 
 		private static async Task ParseSingle(ApplicationDbContext dbContext, IPInfoWebResponse IPInfoWebResponse)

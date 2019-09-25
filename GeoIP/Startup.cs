@@ -1,5 +1,4 @@
-﻿using GeoIP.Classes.IPv4;
-using GeoIP.Models;
+﻿using GeoIP.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -31,6 +30,9 @@ namespace GeoIP
 			// Конфигурируем ApplicationDbContext
 			ApplicationDbContext.Configure(Configuration);
 
+	//		services.AddDbContextPool<ApplicationDbContext>(
+	//options => options.UseSqlServer(connectionString));
+
 			services.AddCors(options =>
 			{
 				options.AddPolicy("IPStackPolicy",
@@ -45,9 +47,8 @@ namespace GeoIP
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
 
 			// Получаем сведения
-			IPInfoWebCycle.Run();
-			KeyCDNWebCycle.Run();
-			KeyCDNAPICycle.Run();
+			//KeyCDNWebCycle.Run();
+			//KeyCDNAPICycle.Run();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
