@@ -1,5 +1,0 @@
-USE GeoIP;
-GO
-
-DELETE FROM Messages
-

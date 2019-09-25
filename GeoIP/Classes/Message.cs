@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 
 namespace GeoIP.Classes
@@ -9,7 +8,7 @@ namespace GeoIP.Classes
 	public static class Message
 	{
 		private static Mutex Mutex = new Mutex();
-		private const string FileName = "C:\\GeoIP\\Messages.txt";
+		private const string FileName = "D:\\Projects\\GeoIP.workspace\\Messages.txt";
 
 		public static void Write(string Author, string Message)
 		{

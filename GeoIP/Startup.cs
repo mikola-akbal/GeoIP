@@ -44,14 +44,10 @@ namespace GeoIP
 
 			services.AddMvc().SetCompatibilityVersion(CompatibilityVersion.Version_2_2);
 
-			// Чистим "потерянные" файлики
-			//KeyCDNWebResponse.Clean();
-			//KeyCDNAPIResponse.Clean();
-
 			// Получаем сведения
-			//IPInfoWebCycle.Run();
-			//KeyCDNWebCycle.Run();
-			//KeyCDNAPICycle.Run();
+			IPInfoWebCycle.Run();
+			KeyCDNWebCycle.Run();
+			KeyCDNAPICycle.Run();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
