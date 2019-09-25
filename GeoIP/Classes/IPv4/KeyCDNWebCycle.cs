@@ -157,7 +157,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				Message.Write("KeyCDNWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
+				Message.Write("KeyCDNWebCycle.RetrieveCycle", $"Начало получения: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -267,7 +267,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				Message.Write("KeyCDNWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
+				Message.Write("KeyCDNWebCycle.ParseCycle", $"Начало парсинга: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -306,14 +306,14 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode Div1 = HtmlDocument.DocumentNode.SelectSingleNode("./div[1]");
 			if (Div1 == null)
 			{
-				Message.Write("KeyCDNWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - отсуцтвует вложенный div[1].");
+				Message.Write("KeyCDNWebCycle.ParseSingle", $"Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - отсуцтвует вложенный div[1].");
 				return;
 			}
 
 			HtmlNode DlLocation = Div1.SelectSingleNode("./dl[1]");
 			if (DlLocation == null)
 			{
-				Message.Write("KeyCDNWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - Div1 - отсуцтвует вложенный DlLocation.");
+				Message.Write("KeyCDNWebCycle.ParseSingle", $"Address = {Address.ToString(KeyCDNWebResponse.Address)} - DivGeoResult - Div1 - отсуцтвует вложенный DlLocation.");
 				return;
 			}
 

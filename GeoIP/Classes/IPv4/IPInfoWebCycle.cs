@@ -157,7 +157,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				Message.Write("IPInfoWebCycle.RetrieveCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало получения: {TimeBegin}");
+				Message.Write("IPInfoWebCycle.RetrieveCycle", $"Начало получения: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -266,7 +266,7 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode SectionAddressDetailsSec = HtmlDocument.DocumentNode.SelectSingleNode("//section[@class='address-details-sec']");
 			if (SectionAddressDetailsSec == null)
 			{
-				Message.Write("IPInfoWebCycle.RetrieveSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. RequestString = {RequestString} - отсуцтвует 'section class='address-details-sec'.");
+				Message.Write("IPInfoWebCycle.RetrieveSingle", $"RequestString = {RequestString} - отсуцтвует 'section class='address-details-sec'.");
 				return;
 			}
 
@@ -278,7 +278,7 @@ namespace GeoIP.Classes.IPv4
 			try
 			{
 				DateTime TimeBegin = DateTime.UtcNow.ToLocalTime();
-				Message.Write("IPInfoWebCycle.ParseCycle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Начало парсинга: {TimeBegin}");
+				Message.Write("IPInfoWebCycle.ParseCycle", $"Начало парсинга: {TimeBegin}");
 
 				using (ApplicationDbContext dbContext = new ApplicationDbContext())
 				{
@@ -317,21 +317,21 @@ namespace GeoIP.Classes.IPv4
 			HtmlNode DivLocation = HtmlDocument.DocumentNode.SelectSingleNode("//div[@class='address-block location-block']");
 			if (DivLocation == null)
 			{
-				Message.Write("IPInfoWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(IPInfoWebResponse.Address)} - отсуцтвует 'div class='address-block location-block'.");
+				Message.Write("IPInfoWebCycle.ParseSingle", $"Address = {Address.ToString(IPInfoWebResponse.Address)} - отсуцтвует 'div class='address-block location-block'.");
 				return;
 			}
 
 			HtmlNode Ul = DivLocation.SelectSingleNode("./ul");
 			if (Ul == null)
 			{
-				Message.Write("IPInfoWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(IPInfoWebResponse.Address)} - DivLocation - отсуцтвует Ul.");
+				Message.Write("IPInfoWebCycle.ParseSingle", $"Address = {Address.ToString(IPInfoWebResponse.Address)} - DivLocation - отсуцтвует Ul.");
 				return;
 			}
 
 			HtmlNodeCollection Lis = Ul.SelectNodes("./li");
 			if (Lis == null)
 			{
-				Message.Write("IPInfoWebCycle.ParseSingle", $"Thread {Thread.CurrentThread.ManagedThreadId}. Address = {Address.ToString(IPInfoWebResponse.Address)} - DivLocation - Ul - отсуцтвуют li.");
+				Message.Write("IPInfoWebCycle.ParseSingle", $"Address = {Address.ToString(IPInfoWebResponse.Address)} - DivLocation - Ul - отсуцтвуют li.");
 				return;
 			}
 

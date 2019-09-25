@@ -20,17 +20,8 @@ namespace GeoIP.Classes
 				{
 					using (StreamWriter StreamWriter = new StreamWriter(FileStream))
 					{
+						StreamWriter.WriteLine($"{DateTime.UtcNow.ToLocalTime()} - Thread {Thread.CurrentThread.ManagedThreadId} - {Author} - {Message}");
 						StreamWriter.WriteLine("-------------------------------------------------------------------------------------------------------------------------------------------");
-						StreamWriter.WriteLine(DateTime.UtcNow.ToLocalTime());
-						StreamWriter.WriteLine("-------------------------------------------------------------------------------------------------------------------------------------------");
-						StreamWriter.WriteLine(Author);
-						StreamWriter.WriteLine("-------------------------------------------------------------------------------------------------------------------------------------------");
-						StreamWriter.WriteLine(Message);
-						StreamWriter.WriteLine();
-						StreamWriter.WriteLine();
-						StreamWriter.WriteLine();
-						StreamWriter.WriteLine();
-						StreamWriter.WriteLine();
 					}
 				}
 			}
