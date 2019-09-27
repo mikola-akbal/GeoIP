@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,8 +31,15 @@ namespace GeoIP
 			// Конфигурируем ApplicationDbContext
 			ApplicationDbContext.Configure(Configuration);
 
-	//		services.AddDbContextPool<ApplicationDbContext>(
-	//options => options.UseSqlServer(connectionString));
+			//services.AddDbContextPool<ApplicationDbContext>(
+			//	options => options.UseSqlServer(
+			//		Configuration.GetConnectionString("DefaultConnection"),
+			//		SQLOptions => {
+			//			SQLOptions.EnableRetryOnFailure();
+			//			SQLOptions.CommandTimeout(60); // seconds
+			//		}
+			//	)
+			//);
 
 			services.AddCors(options =>
 			{

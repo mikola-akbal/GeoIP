@@ -19,11 +19,6 @@ namespace GeoIP.Models
 
 		public ApplicationDbContext()
 		{
-			/* Запросы бывают долгими
-			 * Ноутбук слабый
-			 * Увеличим таймаут
-			*/
-			Database.SetCommandTimeout(5 * 60); // в секундах
 		}
 
 		public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -33,7 +28,13 @@ namespace GeoIP.Models
 
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
-			optionsBuilder.UseSqlServer(ConnectionString, options => options.EnableRetryOnFailure());
+			optionsBuilder.UseSqlServer(
+				ConnectionString,
+				options => {
+					options.EnableRetryOnFailure();
+					options.CommandTimeout(60); // seconds
+				}
+			);
 		}
 
 
