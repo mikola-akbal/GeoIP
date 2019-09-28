@@ -168,6 +168,131 @@ namespace GeoIP.Models.IPv4
 		 * Возвращает пустой список, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
 		 * Intel Byte Order
 		*/
+		public async Task<List<UInt32>> GetRandomNotRetrievedAddressesAsync(UInt32 Count, Source? Source = null)
+		{
+			UInt32 LessAddress_ = LessAddress();
+			UInt32 GreaterAddress_ = GreaterAddress();
+			UInt32 Capacity_ = (UInt32)Capacity();
+
+			// Transact-SQL
+			string Query = $"SELECT Address AS Value FROM IPv4Informations WHERE Address >= {(Int32)LessAddress_} AND Address <= {(Int32)GreaterAddress_}";
+
+			if (Source != null)
+			{
+				Query += $" AND Source = {(Byte)Source}";
+			}
+			else
+			{
+				Query += $" GROUP BY Address";
+			}
+
+			List<UInt32> Result = new List<UInt32>();
+
+			List<Int32Value> Int32Values;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				Int32Values = await dbContext.Int32Value.FromSql(Query).ToListAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+
+				/* В таблице пара {Address, Source} уникальна
+				 * Делаем выборку либо с указанием Source либо с группировкой по Address
+				 * Т.е. адреса уникальны и их количество не может быть больше, чем Capacity_
+				 * Может быть равно, но не может быть больше
+				*/
+				if ((UInt32)Int32Values.Count >= Capacity_)
+				{
+					/* Собраны полные сведения из указанного или любого источника -
+					 * ставим отметку у нетблока
+					*/
+					switch (Source)
+					{
+						case null: { Completed = true; break; }
+						case Classes.Source.IPInfo: { IPInfoCompleted = true; break; }
+						case Classes.Source.KeyCDN: { KeyCDNCompleted = true; break; }
+						case Classes.Source.IPStack: { IPStackCompleted = true; break; }
+					}
+
+					dbContext.Entry(this).State = EntityState.Modified;
+					await dbContext.SaveChangesAsync();
+					dbContext.Entry(this).State = EntityState.Detached;
+
+					return Result;
+				}
+			}
+
+			UInt32 NotRetrievedCount = Capacity_ - (UInt32)Int32Values.Count;
+
+			// Либо указанное количество, либо остаток неполученных
+			UInt32 CountToRetrieve;
+			if (Count < NotRetrievedCount)
+			{
+				CountToRetrieve = Count;
+			}
+			else
+			{
+				CountToRetrieve = NotRetrievedCount;
+			}
+
+			/* Берём случайные НЕполученные адреса
+			*/
+			for (UInt32 Index = 0; Index < CountToRetrieve; Index++)
+			{
+				UInt32 RandomOffset = (UInt32)(Capacity_ * Classes.Random.Double());
+				if (RandomOffset == Capacity_)
+				{
+					RandomOffset = Capacity_ - 1;
+				}
+
+				UInt32 Address = LessAddress_ + RandomOffset;
+
+				/* Взяли случайный адрес, и теперь движемся от этого адреса вперёд
+				 * и смотрим занят ли он. Если не занят - добавляем в список Result
+				 * и добавляем в список Int32Values - чтобы следующая итерация это учитывала.
+				 * 
+				 * В списке Int32Values ТОЧНО ЕСТЬ CountToRetrieve свободных адресов.
+				 * Этот цикл находит эти адреса, делая не больше одного круга Address по Capacity_
+				*/
+				while (true)
+				{
+					bool Contains = false;
+					foreach (Int32Value Int32Value in Int32Values)
+					{
+						if ((UInt32)Int32Value.Value == Address)
+						{
+							Contains = true;
+							break;
+						}
+					}
+
+					if (!Contains)
+					{
+						Result.Add(Address);
+
+						Int32Value AddInt32Value = new Int32Value();
+						AddInt32Value.Value = (Int32)Address;
+						Int32Values.Add(AddInt32Value);
+
+						break;
+					}
+
+					Address++;
+
+					if (Address > GreaterAddress_)
+					{
+						Address = LessAddress_;
+					}
+				}
+			}
+
+			return Result;
+		}
+
+		/* Если Source указан, возвращает список случайных адресов, для которых ещё не получены сведения из указанного источника
+		 * Если Source НЕ указан, возвращает список случайных адресов, для которых ещё не получены сведения из любого источника
+		 * Возвращает пустой список, если таковых нет, т.е. сведения по всем адресам этого нетблока уже получены
+		 * Intel Byte Order
+		*/
 		public async Task<List<UInt32>> GetRandomNotRetrievedAddressesAsync(ApplicationDbContext dbContext, UInt32 Count, Source? Source = null)
 		{
 			UInt32 LessAddress_ = LessAddress();
@@ -205,9 +330,9 @@ namespace GeoIP.Models.IPv4
 				*/
 				switch (Source)
 				{
-					case null:					 { Completed = true;		break; }
-					case Classes.Source.IPInfo:  { IPInfoCompleted = true;  break; }
-					case Classes.Source.KeyCDN:  { KeyCDNCompleted = true;  break; }
+					case null: { Completed = true; break; }
+					case Classes.Source.IPInfo: { IPInfoCompleted = true; break; }
+					case Classes.Source.KeyCDN: { KeyCDNCompleted = true; break; }
 					case Classes.Source.IPStack: { IPStackCompleted = true; break; }
 				}
 
@@ -333,6 +458,42 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 		[NotMapped]
 		private static Int64? MaximalId = null;
 
+		private static async Task RetrieveMinimalAndMaximalId()
+		{
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+				// Transact-SQL
+				string Query = $"SELECT TOP(1) Id AS Value FROM IPv4NetBlocks ORDER BY Id ASC";
+
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				Int64Value Int64Value = await dbContext.Int64Value.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+
+				if (Int64Value == null)
+				{
+					Message.Write("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null");
+					return;
+				}
+
+				MinimalId = Int64Value.Value;
+
+				// Transact-SQL
+				Query = $"SELECT TOP(1) Id AS Value FROM IPv4NetBlocks ORDER BY Id DESC";
+
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				Int64Value = await dbContext.Int64Value.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+
+				if (Int64Value == null)
+				{
+					Message.Write("IPv4.NetBlock.RetrieveMinimalAndMaximalId()", "Int64Value == null (2)");
+					return;
+				}
+
+				MaximalId = Int64Value.Value;
+			}
+		}
+
 		private static async Task RetrieveMinimalAndMaximalId(ApplicationDbContext dbContext)
 		{
 			// Transact-SQL
@@ -369,11 +530,11 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 		/* Возвращает случайный NetBlock, у которого неполные сведения из указанного
 		 * или любого источника
 		*/
-		public static async Task<NetBlock> GetRandomNotCompletedNetBlockAsync(ApplicationDbContext dbContext, Source? Source = null, bool Detach = true)
+		public static async Task<NetBlock> GetRandomNotCompletedNetBlockAsync(Source? Source = null)
 		{
 			if (MinimalId == null || MaximalId == null)
 			{
-				await RetrieveMinimalAndMaximalId(dbContext);
+				await RetrieveMinimalAndMaximalId();
 
 				if (MinimalId == null || MaximalId == null)
 				{
@@ -420,6 +581,73 @@ WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 
 					Query += " AND IPStackCompleted = 0";
 					break;
 				}
+			}
+
+			NetBlock NetBlock;
+			using (ApplicationDbContext dbContext = new ApplicationDbContext())
+			{
+#pragma warning disable EF1000 // Possible SQL injection vulnerability.
+				NetBlock = await dbContext.IPv4NetBlocks.FromSql(Query).FirstOrDefaultAsync();
+#pragma warning restore EF1000 // Possible SQL injection vulnerability.
+			}
+
+			return NetBlock;
+		}
+
+		/* Возвращает случайный NetBlock, у которого неполные сведения из указанного
+		 * или любого источника
+		*/
+		public static async Task<NetBlock> GetRandomNotCompletedNetBlockAsync(ApplicationDbContext dbContext, Source? Source = null, bool Detach = true)
+		{
+			if (MinimalId == null || MaximalId == null)
+			{
+				await RetrieveMinimalAndMaximalId(dbContext);
+
+				if (MinimalId == null || MaximalId == null)
+				{
+					Message.Write("IPv4.NetBlock.GetRandomAsync()", "MinimalId == null || MaximalId == null");
+					return null;
+				}
+			}
+
+			Int64 IdRange = (Int64)MaximalId - (Int64)MinimalId;
+
+			Int64 RandomOffset = (Int64)(IdRange * Classes.Random.Double());
+			if (RandomOffset == IdRange)
+			{
+				if (IdRange > 0)
+				{
+					RandomOffset = IdRange - 1;
+				}
+			}
+
+			Int64 RandomId = (Int64)MinimalId + RandomOffset;
+
+			// Transact-SQL
+			string Query = $"SELECT TOP(1) * FROM IPv4NetBlocks WHERE Id >= {RandomId}";
+
+			switch (Source)
+			{
+				case null:
+					{
+						Query += " AND Completed = 0";
+						break;
+					}
+				case Classes.Source.IPInfo:
+					{
+						Query += " AND IPInfoCompleted = 0";
+						break;
+					}
+				case Classes.Source.KeyCDN:
+					{
+						Query += " AND KeyCDNCompleted = 0";
+						break;
+					}
+				case Classes.Source.IPStack:
+					{
+						Query += " AND IPStackCompleted = 0";
+						break;
+					}
 			}
 
 #pragma warning disable EF1000 // Possible SQL injection vulnerability.

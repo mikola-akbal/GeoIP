@@ -20,5 +20,5 @@ INNER JOIN sys.objects AS Objects ON DmDbPartitionStats.object_id = Objects.obje
 WHERE DmDbPartitionStats.index_id = 1 AND Objects.type = 'U' AND Objects.name = 'IPv4Informations'
 
 SELECT COUNT(*) FROM IPv4Informations
-WHERE RetrieveTime >= '2019.09.26'
+WHERE RetrieveTime >= '2019.09.28'
 

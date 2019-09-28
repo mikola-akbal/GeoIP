@@ -34,7 +34,8 @@ namespace GeoIP
 			//services.AddDbContextPool<ApplicationDbContext>(
 			//	options => options.UseSqlServer(
 			//		Configuration.GetConnectionString("DefaultConnection"),
-			//		SQLOptions => {
+			//		SQLOptions =>
+			//		{
 			//			SQLOptions.EnableRetryOnFailure();
 			//			SQLOptions.CommandTimeout(60); // seconds
 			//		}

@@ -21,10 +21,11 @@ namespace GeoIP.Models
 		{
 		}
 
-		public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-			: base(options)
-		{
-		}
+		/* Используецца с Dependency Injection */
+		//public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+		//	: base(options)
+		//{
+		//}
 
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
