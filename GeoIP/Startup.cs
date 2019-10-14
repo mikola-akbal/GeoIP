@@ -1,4 +1,5 @@
-﻿using GeoIP.Models;
+﻿using GeoIP.Classes.IPv4;
+using GeoIP.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -58,6 +59,7 @@ namespace GeoIP
 			// Получаем сведения
 			//KeyCDNWebCycle.Run();
 			//KeyCDNAPICycle.Run();
+			IPStackAPICycle.Run();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
