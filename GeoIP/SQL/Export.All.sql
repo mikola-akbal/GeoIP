@@ -140,6 +140,3 @@ WHERE Source = 7
 /* 807 */
 
 /***************************************************************************/
-
-SELECT TOP(100) * FROM IPv4Informations
-WHERE CityId IS NULL OR RegionNameId IS NULL
